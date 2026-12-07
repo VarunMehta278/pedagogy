@@ -246,7 +246,7 @@ export const submitEvaluation = async (
     const remarks =
       typeof req.body?.remarks === "string" &&
       req.body.remarks.trim()
-        ? req.body.remarks.trim()
+        ? req.body.remarks.trim().slice(0, 2000)
         : null;
 
     /*

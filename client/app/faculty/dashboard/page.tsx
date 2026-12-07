@@ -32,6 +32,8 @@ import {
   dashboardPathForRole,
   loginPathFor,
 } from "@/lib/auth";
+import { friendlyError } from "@/lib/errors";
+import { useRoleGuard } from "@/hooks/use-role-guard";
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL ||
@@ -135,6 +137,8 @@ function getRegistrations(event: Event) {
 }
 
 export default function FacultyDashboard() {
+  useRoleGuard(["faculty", "admin"]);
+
   const router = useRouter();
 
   const [user, setUser] = useState<User | null>(
@@ -232,9 +236,7 @@ export default function FacultyDashboard() {
       );
 
       setError(
-        err instanceof Error
-          ? err.message
-          : "Unable to load dashboard"
+        friendlyError(err, "Unable to load dashboard")
       );
     } finally {
       setLoading(false);
@@ -393,7 +395,9 @@ export default function FacultyDashboard() {
         {/* HERO */}
 
         <FadeIn>
-          <section className="mb-10 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <section className="relative mb-10 isolate overflow-hidden rounded-2xl border border-border bg-card p-6 sm:p-8 md:p-10">
+            <div className="bg-aurora pointer-events-none absolute inset-0 -z-10" aria-hidden="true" />
+            <div className="relative flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <div>
               <p className="mb-2 text-xs font-semibold uppercase tracking-[0.12em] text-primary">
                 Faculty Workspace
@@ -415,19 +419,20 @@ export default function FacultyDashboard() {
             </div>
 
             <div className="flex flex-wrap gap-3">
-              <Link href="/faculty/events/create">
-                <Button variant="brand" size="lg">
+              <Button variant="brand" size="lg" asChild>
+                <Link href="/faculty/events/create">
                   <Plus size={17} aria-hidden="true" />
                   Create event
-                </Button>
-              </Link>
+                </Link>
+              </Button>
 
-              <Link href="/faculty/events">
-                <Button variant="outline" size="lg">
+              <Button variant="outline" size="lg" asChild>
+                <Link href="/faculty/events">
                   View all events
                   <ArrowRight size={16} aria-hidden="true" />
-                </Button>
-              </Link>
+                </Link>
+              </Button>
+            </div>
             </div>
           </section>
         </FadeIn>
@@ -501,12 +506,12 @@ export default function FacultyDashboard() {
               title="No upcoming events"
               description="Create your first technical event and start managing registrations, attendance and results."
               action={
-                <Link href="/faculty/events/create">
-                  <Button variant="brand">
+                <Button variant="brand" asChild>
+                  <Link href="/faculty/events/create">
                     <Plus size={16} aria-hidden="true" />
                     Create event
-                  </Button>
-                </Link>
+                  </Link>
+                </Button>
               }
             />
           ) : (
@@ -670,7 +675,7 @@ function UpcomingEvent({
       <div className="flex gap-4">
         {/* DATE */}
 
-        <div className="hidden h-16 w-16 shrink-0 flex-col items-center justify-center rounded-xl bg-gradient-brand text-white shadow-brand sm:flex">
+        <div className="hidden h-16 w-16 shrink-0 flex-col items-center justify-center rounded-xl bg-primary text-primary-foreground sm:flex">
           <span className="text-[10px] uppercase tracking-wider text-white/70">
             {new Date(
               `${event.event_date}T00:00:00`

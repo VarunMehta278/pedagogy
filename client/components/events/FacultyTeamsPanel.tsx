@@ -20,6 +20,7 @@ import { Input } from "@/components/ui/input";
 import { SectionHeading } from "@/components/ui/page-header";
 import { Skeleton, SkeletonRows } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
+import { friendlyError } from "@/lib/errors";
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL ||
@@ -102,7 +103,8 @@ export default function FacultyTeamsPanel({ eventId }: { eventId: string }) {
         { credentials: "include" }
       );
 
-      let payload: any = null;
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped JSON from our own API, read field by field below
+  let payload: any = null;
 
       try {
         payload = await response.json();
@@ -119,9 +121,7 @@ export default function FacultyTeamsPanel({ eventId }: { eventId: string }) {
       setData(payload.data as TeamsResponse);
     } catch (err) {
       setError(
-        err instanceof Error
-          ? err.message
-          : "Could not reach the server. Check that the API is running."
+        friendlyError(err, "Could not reach the server. Check that the API is running.")
       );
     } finally {
       setLoading(false);

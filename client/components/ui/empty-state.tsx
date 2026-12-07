@@ -28,20 +28,22 @@ export function EmptyState({
     <div
       className={cn(
         "flex flex-col items-center justify-center rounded-2xl border border-dashed border-border",
-        "bg-card/60 px-6 py-14 text-center",
+        "bg-card/60 px-6 py-12 text-center",
         className
       )}
     >
       {Icon && (
-        <div
-          className={cn(
-            "mb-5 flex h-14 w-14 items-center justify-center rounded-2xl",
-            tone === "destructive"
-              ? "bg-destructive/10 text-destructive"
-              : "bg-brand-subtle text-primary"
-          )}
-        >
-          <Icon className="h-6 w-6" aria-hidden="true" />
+        <div className="relative mb-5">
+          <div
+            className={cn(
+              "relative flex h-12 w-12 items-center justify-center rounded-xl ring-1",
+              tone === "destructive"
+                ? "bg-destructive/10 text-destructive ring-destructive/20"
+                : "bg-brand-subtle text-primary ring-primary/15"
+            )}
+          >
+            <Icon className="h-6 w-6" aria-hidden="true" />
+          </div>
         </div>
       )}
 

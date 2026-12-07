@@ -1,7 +1,10 @@
+"use client";
+
 import * as React from "react";
 import type { LucideIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { CountUp, useSpotlight } from "@/components/motion/reveal";
 
 /*
  * The metric tile used on all four dashboards. The icon sits in a
@@ -32,21 +35,29 @@ export function StatCard({
     destructive: "bg-destructive/12 text-destructive",
   };
 
+  const track = useSpotlight();
+  const animatable =
+    typeof value === "number" ||
+    (typeof value === "string" && /^\D{0,2}\d[\d.]*\D{0,3}$/.test(value));
+
   return (
     <div
+      onMouseMove={track}
       className={cn(
-        "group relative overflow-hidden rounded-2xl border border-border bg-card p-5",
-        "shadow-sm transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg",
+        "group relative isolate overflow-hidden rounded-2xl border border-border bg-card p-5",
+        "shadow-xs transition-[box-shadow,border-color] duration-300 ease-out hover:border-foreground/15 hover:shadow-md",
         className
       )}
     >
-      {/* A faint wash that warms up on hover. */}
+      {/* A glow that follows the pointer while hovered. */}
       <div
-        className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-        style={{
-          backgroundImage:
-            "radial-gradient(20rem 10rem at 100% 0%, var(--brand-subtle), transparent 70%)",
-        }}
+        className="spotlight pointer-events-none absolute inset-0 -z-10 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+        aria-hidden="true"
+      />
+
+      {/* A hairline of brand colour along the top edge on hover. */}
+      <div
+        className="pointer-events-none absolute inset-x-0 top-0 h-px origin-left scale-x-0 bg-gradient-brand transition-transform duration-500 ease-out group-hover:scale-x-100"
         aria-hidden="true"
       />
 
@@ -55,7 +66,11 @@ export function StatCard({
           <p className="text-sm font-medium text-muted-foreground">{label}</p>
 
           <p className="tabular mt-2 text-3xl font-bold tracking-tight text-foreground">
-            {value}
+            {animatable ? (
+              <CountUp value={value as number | string} />
+            ) : (
+              value
+            )}
           </p>
 
           {hint && (
@@ -66,7 +81,7 @@ export function StatCard({
         {Icon && (
           <div
             className={cn(
-              "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl",
+              "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-transform duration-300 ease-out group-hover:scale-105",
               tones[tone]
             )}
           >

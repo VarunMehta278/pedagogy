@@ -1,6 +1,7 @@
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
+import { FadeIn } from "@/components/motion/reveal";
 
 export function PageHeader({
   eyebrow,
@@ -16,7 +17,7 @@ export function PageHeader({
   className?: string;
 }) {
   return (
-    <div
+    <FadeIn
       className={cn(
         "flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between",
         className
@@ -24,7 +25,8 @@ export function PageHeader({
     >
       <div className="min-w-0">
         {eyebrow && (
-          <div className="mb-2 text-xs font-semibold uppercase tracking-[0.12em] text-primary">
+          <div className="mb-2 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-primary">
+            <span className="h-px w-5 bg-gradient-brand" aria-hidden="true" />
             {eyebrow}
           </div>
         )}
@@ -43,7 +45,7 @@ export function PageHeader({
       {actions && (
         <div className="flex shrink-0 flex-wrap items-center gap-3">{actions}</div>
       )}
-    </div>
+    </FadeIn>
   );
 }
 

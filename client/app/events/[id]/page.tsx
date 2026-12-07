@@ -20,6 +20,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton, SkeletonText } from "@/components/ui/skeleton";
 import { FadeIn } from "@/components/motion/reveal";
 import StudentTeamPanel from "@/components/events/StudentTeamPanel";
+import { friendlyError } from "@/lib/errors";
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL ||
@@ -78,6 +79,9 @@ export default function EventDetailsPage() {
     useState<Registration | null>(null);
 
   const [error, setError] = useState("");
+
+  // Captured once so the "deadline passed" check is stable across renders.
+  const [renderedAt] = useState(() => Date.now());
 
   // --------------------------------------------------
   // Load event + existing registration
@@ -178,14 +182,7 @@ export default function EventDetailsPage() {
          * problem from the API answering with an error,
          * and worth saying plainly.
          */
-        const message =
-          error instanceof TypeError
-            ? "Could not reach the server. Check that the API is running on " +
-              API_URL.replace(/\/api$/, "") +
-              "."
-            : error instanceof Error
-            ? error.message
-            : "Unable to load event";
+        const message = friendlyError(error, "Unable to load event");
 
         console.warn("Event page load failed:", error);
 
@@ -250,9 +247,7 @@ export default function EventDetailsPage() {
       console.error("Registration error:", error);
 
       setError(
-        error instanceof Error
-          ? error.message
-          : "Registration failed"
+        friendlyError(error, "Registration failed")
       );
     } finally {
       setRegistering(false);
@@ -276,7 +271,7 @@ export default function EventDetailsPage() {
         <div className="mx-auto max-w-5xl px-6 py-10">
           <Skeleton className="mb-8 h-4 w-32" />
 
-          <div className="overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
+          <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
             <Skeleton className="h-64 w-full rounded-none md:h-80" />
 
             <div className="space-y-6 p-6 md:p-10">
@@ -313,12 +308,12 @@ export default function EventDetailsPage() {
               title="Event not found"
               description="This event may have been removed, or it is not published yet. Unpublished events are only visible to the person who created them."
               action={
-                <Link href="/events">
-                  <Button variant="brand">
+                <Button variant="brand" asChild>
+                  <Link href="/events">
                     <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                     Browse all events
-                  </Button>
-                </Link>
+                  </Link>
+                </Button>
               }
             />
           </div>
@@ -344,12 +339,12 @@ export default function EventDetailsPage() {
               {error}
             </Alert>
 
-            <Link href="/events">
-              <Button variant="brand" className="mt-6">
+            <Button variant="brand" className="mt-6" asChild>
+              <Link href="/events">
                 <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                 Back to Events
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
         </div>
       </main>
@@ -388,8 +383,7 @@ export default function EventDetailsPage() {
    * after the click.
    */
   const deadlinePassed = event.registration_deadline
-    ? new Date(event.registration_deadline).getTime() <
-      Date.now()
+    ? new Date(event.registration_deadline).getTime() < renderedAt
     : false;
 
   const registrationOpen =
@@ -448,7 +442,7 @@ export default function EventDetailsPage() {
 
         {/* Event */}
         <FadeIn>
-          <div className="overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
+          <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
 
             {/* Image */}
             {event.image_url && (
@@ -627,9 +621,9 @@ export default function EventDetailsPage() {
 
                     {/* Dashboard */}
                     <div className="mt-8 flex justify-center">
-                      <Link href="/dashboard">
-                        <Button variant="brand">Go to Dashboard</Button>
-                      </Link>
+                      <Button variant="brand" asChild>
+                        <Link href="/dashboard">Go to Dashboard</Link>
+                      </Button>
                     </div>
 
                   </div>

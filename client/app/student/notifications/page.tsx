@@ -24,6 +24,7 @@ import { Button } from "@/components/ui/button";
 import { FadeIn, Stagger, StaggerItem } from "@/components/motion/reveal";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
+import { useRoleGuard } from "@/hooks/use-role-guard";
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:5001/api";
@@ -168,6 +169,8 @@ function getNotificationLabel(type: NotificationType) {
 }
 
 export default function StudentNotificationsPage() {
+  useRoleGuard(["student"]);
+
   const router = useRouter();
 
   const [notifications, setNotifications] =

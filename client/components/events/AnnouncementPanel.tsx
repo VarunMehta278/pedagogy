@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/input";
 import { Alert } from "@/components/ui/alert";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
+import { friendlyError } from "@/lib/errors";
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL ||
@@ -107,9 +108,7 @@ export default function AnnouncementPanel({
       );
 
       const messageText =
-        err instanceof Error
-          ? err.message
-          : "Failed to send announcement";
+        friendlyError(err, "Failed to send announcement");
 
       setError(messageText);
       toast.error("Announcement not sent", messageText);

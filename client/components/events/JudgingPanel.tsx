@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
+  Search,
   Award,
   ChevronDown,
   ChevronRight,
@@ -36,7 +37,9 @@ type Person = {
   id: string;
   name: string;
   email: string;
+  role?: string | null;
   department?: string | null;
+  year?: number | null;
 };
 
 type Assignment = {
@@ -121,6 +124,7 @@ const call = async (path: string, init?: RequestInit) => {
     ...init,
   });
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped JSON from our own API, read field by field below
   let payload: any = null;
 
   try {
@@ -309,6 +313,8 @@ function AssignmentSection({
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [removing, setRemoving] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
+  const [poolLoading, setPoolLoading] = useState(false);
 
   const label = kind === "judge" ? "Judges" : "Volunteers";
   const path = kind === "judge" ? "judges" : "volunteers";
@@ -321,21 +327,38 @@ function AssignmentSection({
     [assignments]
   );
 
-  const openPicker = async () => {
+  /*
+   * The pool is searched on the server: for volunteers it is every
+   * student, which can run into the thousands.
+   */
+  useEffect(() => {
+    if (!open) return;
+
+    let active = true;
+    const timer = window.setTimeout(async () => {
+      setPoolLoading(true);
+      const { ok, payload } = await call(
+        `/users/assignable?role=${kind}&q=${encodeURIComponent(query.trim())}`
+      );
+      if (!active) return;
+      setPoolLoading(false);
+      if (ok) {
+        setPool(payload?.users || []);
+      } else {
+        toast.error(payload?.message || `Could not load ${kind}s`);
+      }
+    }, query ? 250 : 0);
+
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
+  }, [open, query, kind]);
+
+  const openPicker = () => {
     setOpen(true);
     setPicked([]);
-
-    const { ok, payload } = await call(
-      `/users/assignable?role=${kind}`
-    );
-
-    if (ok) {
-      setPool(payload?.users || []);
-    } else {
-      toast.error(
-        payload?.message || `Could not load ${kind}s`
-      );
-    }
+    setQuery("");
   };
 
   const save = async () => {
@@ -426,7 +449,7 @@ function AssignmentSection({
           description={
             kind === "judge"
               ? "Judges you assign here can score participants against your criteria."
-              : "Volunteers you assign here can check participants in with the QR scanner."
+              : "Assign students as volunteers — they can check participants in with the QR scanner and keep their own student account."
           }
         />
       ) : (
@@ -485,10 +508,34 @@ function AssignmentSection({
             </Button>
           </div>
 
-          {available.length === 0 ? (
+          <div className="relative mb-3">
+            <Search
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden="true"
+            />
+            <Input
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder={
+                kind === "volunteer"
+                  ? "Search students by name or email"
+                  : "Search faculty and judges by name or email"
+              }
+              aria-label={`Search ${kind}s`}
+              className="pl-9"
+            />
+          </div>
+
+          {poolLoading && available.length === 0 ? (
+            <p className="text-sm text-muted-foreground">Searching…</p>
+          ) : available.length === 0 ? (
             <p className="text-sm text-muted-foreground">
-              No {kind} accounts are available. An admin creates
-              them by changing a user&apos;s role on the Users page.
+              {query.trim()
+                ? "Nobody matches that search."
+                : kind === "volunteer"
+                ? "No students have signed up yet."
+                : "No faculty or judge accounts yet. An admin can add one from the Users page."}
             </p>
           ) : (
             <>
@@ -517,6 +564,13 @@ function AssignmentSection({
                         </span>
                         <span className="block truncate text-xs text-muted-foreground">
                           {person.email}
+                          {person.department ? ` · ${person.department}` : ""}
+                          {person.role === "student" && person.year
+                            ? ` · Year ${person.year}`
+                            : ""}
+                          {person.role && person.role !== "student"
+                            ? ` · ${person.role.charAt(0).toUpperCase()}${person.role.slice(1)}`
+                            : ""}
                         </span>
                       </span>
                     </label>
@@ -845,7 +899,7 @@ function ScoresPanel({
           />
         ) : (
           <ul className="space-y-2">
-            {progress.map((row) => {
+            {progress.map((row, index) => {
               const judge = one(row.judge);
 
               const percent =
@@ -857,7 +911,7 @@ function ScoresPanel({
 
               return (
                 <li
-                  key={judge?.id ?? Math.random()}
+                  key={judge?.id ?? `judge-${index}`}
                   className="rounded-xl border border-border bg-card p-4"
                 >
                   <div className="flex items-center justify-between gap-4">

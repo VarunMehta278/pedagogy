@@ -4,6 +4,7 @@ import AdminNavigation from "@/components/layout/AdminNavigation";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import {
+  UserPlus,
   Building2,
   CalendarDays,
   ChevronLeft,
@@ -33,6 +34,9 @@ import { Button } from "@/components/ui/button";
 import { SkeletonRows } from "@/components/ui/skeleton";
 import { FadeIn, Stagger, StaggerItem } from "@/components/motion/reveal";
 import { cn } from "@/lib/utils";
+import { friendlyError } from "@/lib/errors";
+import { useRoleGuard } from "@/hooks/use-role-guard";
+import { AddUserDialog } from "@/components/admin/AddUserDialog";
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL ||
@@ -68,9 +72,9 @@ const roleFilters: [string, string][] = [
 ];
 
 /*
- * Every assignable role. Judges and volunteers only ever come to
- * exist via this page's role-change control — there is no signup
- * flow for them — so the dialog below offers all five.
+ * Every role. "volunteer" is legacy: students are now assigned as
+ * volunteers per event, so the role dialog only offers it to someone
+ * who already holds it.
  */
 const ALL_ROLES: UserRole[] = [
   "student",
@@ -137,6 +141,8 @@ function computeStats(list: User[]): UserStats {
 }
 
 export default function AdminUsersPage() {
+  useRoleGuard(["admin"]);
+
   const router = useRouter();
 
   const [users, setUsers] = useState<User[]>([]);
@@ -162,6 +168,7 @@ export default function AdminUsersPage() {
    * than behind a separate flow.
    */
   const [roleDialogUser, setRoleDialogUser] = useState<User | null>(null);
+  const [addOpen, setAddOpen] = useState(false);
   const [roleDialogValue, setRoleDialogValue] = useState<UserRole>("student");
   const [roleUpdating, setRoleUpdating] = useState(false);
 
@@ -310,9 +317,7 @@ export default function AdminUsersPage() {
       );
 
       setError(
-        error instanceof Error
-          ? error.message
-          : "Failed to load users."
+        friendlyError(error, "Failed to load users.")
       );
     } finally {
       setLoading(false);
@@ -383,15 +388,21 @@ export default function AdminUsersPage() {
             title="User Management"
             description="View and manage everyone using the Pedagogy platform."
             actions={
-              <Button
-                variant="outline"
-                onClick={loadUsers}
-                loading={loading}
-                loadingText="Refreshing…"
-              >
-                <Users className="h-4 w-4" aria-hidden="true" />
-                Refresh
-              </Button>
+              <>
+                <Button
+                  variant="outline"
+                  onClick={loadUsers}
+                  loading={loading}
+                  loadingText="Refreshing…"
+                >
+                  <Users className="h-4 w-4" aria-hidden="true" />
+                  Refresh
+                </Button>
+                <Button variant="brand" onClick={() => setAddOpen(true)}>
+                  <UserPlus className="h-4 w-4" aria-hidden="true" />
+                  Add staff account
+                </Button>
+              </>
             }
           />
         </FadeIn>
@@ -455,7 +466,7 @@ export default function AdminUsersPage() {
         {/* TABLE */}
 
         {!error && (
-          <section className="mt-6 overflow-hidden rounded-3xl border border-border bg-card">
+          <section className="mt-6 overflow-hidden rounded-2xl border border-border bg-card">
             {/* Controls */}
 
             <div className="border-b border-border p-5 sm:p-6">
@@ -572,7 +583,7 @@ export default function AdminUsersPage() {
                                   className="h-10 w-10 rounded-full object-cover"
                                 />
                               ) : (
-                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-brand text-xs font-semibold text-white">
+                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
                                   {getInitials(user.name)}
                                 </div>
                               )}
@@ -637,7 +648,7 @@ export default function AdminUsersPage() {
                             className="h-11 w-11 rounded-full object-cover"
                           />
                         ) : (
-                          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-brand text-xs font-semibold text-white">
+                          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
                             {getInitials(user.name)}
                           </div>
                         )}
@@ -736,6 +747,15 @@ export default function AdminUsersPage() {
         )}
       </div>
 
+      {addOpen && (
+        <AddUserDialog
+          onClose={() => setAddOpen(false)}
+          onCreated={(created) =>
+            setUsers((previous) => [created as User, ...previous])
+          }
+        />
+      )}
+
       {roleDialogUser && (
         <RoleChangeDialog
           user={roleDialogUser}
@@ -777,7 +797,7 @@ function RoleChangeDialog({
       onClick={onCancel}
     >
       <div
-        className="w-full max-w-sm rounded-3xl border border-border bg-card p-6 shadow-2xl sm:p-7"
+        className="w-full max-w-sm rounded-2xl border border-border bg-card p-6 shadow-2xl sm:p-7"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-subtle text-primary">
@@ -807,7 +827,9 @@ function RoleChangeDialog({
               onValueChange(event.target.value as UserRole)
             }
           >
-            {ALL_ROLES.map((role) => (
+            {ALL_ROLES.filter(
+              (role) => role !== "volunteer" || user.role === "volunteer"
+            ).map((role) => (
               <option key={role} value={role}>
                 {roleLabel(role)}
               </option>
@@ -815,9 +837,9 @@ function RoleChangeDialog({
           </Select>
 
           <FieldHint>
-            Judges and volunteers only gain access to their tools
-            once assigned this role — this is the only way to
-            create one.
+            Students don&rsquo;t need a different role to volunteer —
+            faculty assign them per event. Changing a role keeps the
+            person&rsquo;s department and year on record.
           </FieldHint>
         </div>
 

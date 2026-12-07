@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 
 import { fetchCurrentUser, guardRole, loginPathFor, type AuthUser } from "@/lib/auth";
-import JudgeNavigation from "@/components/layout/JudgeNavigation";
+import RoleNavigation from "@/components/layout/RoleNavigation";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -30,6 +30,7 @@ import { Input, Textarea, Label, FieldError } from "@/components/ui/input";
 import { FadeIn } from "@/components/motion/reveal";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
+import { friendlyError } from "@/lib/errors";
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL ||
@@ -258,7 +259,7 @@ export default function JudgeEventPage() {
       console.error("Judge event load error:", err);
 
       setError(
-        err instanceof Error ? err.message : "Unable to load this event."
+        friendlyError(err, "Unable to load this event.")
       );
     } finally {
       setLoading(false);
@@ -273,7 +274,7 @@ export default function JudgeEventPage() {
 
       if (cancelled) return;
 
-      const redirect = guardRole(currentUser, ["judge"], pathname);
+      const redirect = guardRole(currentUser, ["judge", "faculty"], pathname);
 
       if (redirect) {
         router.replace(redirect);
@@ -606,12 +607,12 @@ export default function JudgeEventPage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-background">
-        <JudgeNavigation />
+        <RoleNavigation role={user?.role} />
 
         <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
           <div className="space-y-8">
             <Skeleton className="h-5 w-32" />
-            <Skeleton className="h-40 rounded-3xl" />
+            <Skeleton className="h-40 rounded-2xl" />
 
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {[1, 2, 3, 4].map((item) => (
@@ -640,7 +641,7 @@ export default function JudgeEventPage() {
   if (!event) {
     return (
       <div className="min-h-screen bg-background">
-        <JudgeNavigation />
+        <RoleNavigation role={user?.role} />
 
         <main className="mx-auto max-w-3xl px-4 py-20 sm:px-6">
           <EmptyState
@@ -652,12 +653,12 @@ export default function JudgeEventPage() {
             tone="destructive"
             action={
               <>
-                <Link href="/judge/dashboard">
-                  <Button variant="outline">
+                <Button variant="outline" asChild>
+                  <Link href="/judge/dashboard">
                     <ArrowLeft size={16} aria-hidden="true" />
                     Back to dashboard
-                  </Button>
-                </Link>
+                  </Link>
+                </Button>
 
                 <Button onClick={loadEvent}>Try again</Button>
               </>
@@ -670,7 +671,7 @@ export default function JudgeEventPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <JudgeNavigation />
+      <RoleNavigation role={user?.role} />
 
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
         {/* BACK */}
@@ -694,7 +695,7 @@ export default function JudgeEventPage() {
         {/* HEADER */}
 
         <FadeIn>
-          <section className="mt-6 rounded-3xl border border-border bg-card p-6 sm:p-8">
+          <section className="mt-6 rounded-2xl border border-border bg-card p-6 sm:p-8">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="min-w-0">
                 <span className="rounded-full bg-brand-subtle px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-accent-foreground">
@@ -1082,7 +1083,7 @@ export default function JudgeEventPage() {
 
                       <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-background">
                         <div
-                          className="h-full rounded-full bg-gradient-brand transition-all duration-300"
+                          className="h-full rounded-full bg-primary transition-all duration-300"
                           style={{
                             width: `${
                               maxTotal > 0

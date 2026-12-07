@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
-  ArrowRight,
   CalendarDays,
+  ArrowRight,
   Clock3,
   MapPin,
   Search,
@@ -18,6 +18,8 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { SkeletonGrid } from "@/components/ui/skeleton";
 import { Stagger, StaggerItem, FadeIn } from "@/components/motion/reveal";
 import { cn } from "@/lib/utils";
+import Navbar from "@/components/layout/Navbar";
+import { friendlyError } from "@/lib/errors";
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL ||
@@ -69,7 +71,7 @@ export default function EventsPage() {
     loadEvents();
   }, []);
 
-  const loadEvents = async () => {
+  async function loadEvents() {
     try {
       setLoading(true);
       setError("");
@@ -95,14 +97,12 @@ export default function EventsPage() {
       );
 
       setError(
-        err instanceof Error
-          ? err.message
-          : "Failed to load events"
+        friendlyError(err, "Failed to load events")
       );
     } finally {
       setLoading(false);
     }
-  };
+  }
 
   const filteredEvents = useMemo(() => {
     return events.filter((event) => {
@@ -176,94 +176,44 @@ export default function EventsPage() {
   return (
     <main className="min-h-screen bg-background">
 
-      {/* Header */}
+      <Navbar />
 
-      <header className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 md:px-8">
+      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 md:py-14">
 
-          <Link
-            href="/student/dashboard"
-            className="flex items-center gap-3"
-          >
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-brand text-sm font-bold text-white shadow-brand">
-              P
-            </div>
-
-            <div>
-              <p className="text-sm font-bold tracking-tight text-foreground">
-                Pedagogy
-              </p>
-
-              <p className="hidden text-[10px] uppercase tracking-wider text-muted-foreground sm:block">
-                Technical Events
-              </p>
-            </div>
-          </Link>
-
-          <Link
-            href="/student/dashboard"
-            className="rounded-xl border border-border px-4 py-2.5 text-xs font-semibold text-muted-foreground transition hover:border-primary/40 hover:text-foreground"
-          >
-            Dashboard
-          </Link>
-
-        </div>
-      </header>
-
-      <div className="mx-auto max-w-7xl px-5 py-8 md:px-8 md:py-12">
-
-        {/* Hero */}
+        {/* Intro + search */}
 
         <FadeIn>
-          <section className="relative overflow-hidden rounded-3xl bg-gradient-brand px-6 py-12 text-white md:px-10 md:py-16">
+          <section className="relative">
+            <p className="text-sm font-semibold text-primary">Events</p>
 
-            <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full border border-white/10" />
-            <div className="absolute -bottom-32 -left-20 h-80 w-80 rounded-full border border-white/10" />
+            <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
+              What&rsquo;s happening on campus
+            </h1>
 
-            <div className="relative max-w-3xl">
-              <p className="text-xs font-semibold uppercase tracking-[0.25em] text-white/70">
-                Pedagogy Events
-              </p>
+            <p className="mt-3 max-w-xl text-muted-foreground">
+              Hackathons, workshops, competitions and talks open for
+              registration.
+            </p>
 
-              <h1 className="mt-4 text-4xl font-bold tracking-tight md:text-6xl">
-                Discover.
-                <br />
-                Register.
-                <br />
-                Compete.
-              </h1>
-
-              <p className="mt-6 max-w-xl text-sm leading-6 text-white/80 md:text-base">
-                Explore technical events, hackathons, workshops and
-                competitions happening across your institution.
-              </p>
-            </div>
-
-          </section>
-        </FadeIn>
-
-        {/* Search */}
-
-        <section className="relative z-10 -mt-7 px-4 md:px-8">
-          <div className="rounded-2xl border border-border bg-card p-3 shadow-xl">
-            <div className="relative">
+            <div className="relative mt-8 max-w-xl">
               <Search
-                className="pointer-events-none absolute left-4 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-muted-foreground"
+                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
                 aria-hidden="true"
               />
 
               <Input
+                type="search"
                 value={search}
                 onChange={(e) =>
                   setSearch(e.target.value)
                 }
-                placeholder="Search events, hackathons, workshops…"
+                placeholder="Search by name, category or venue"
                 aria-label="Search events"
-                className="h-13 rounded-xl border-transparent bg-muted pl-12 text-sm focus:border-primary focus:bg-card"
+                className="h-11 pl-10 text-sm"
               />
             </div>
-          </div>
-        </section>
+          </section>
+        </FadeIn>
 
         {/* Categories */}
 
@@ -276,10 +226,10 @@ export default function EventsPage() {
                 onClick={() => setCategory(item)}
                 aria-pressed={category === item}
                 className={cn(
-                  "whitespace-nowrap rounded-full px-5 py-2.5 text-xs font-semibold transition-all duration-200",
+                  "whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition-colors duration-200",
                   category === item
-                    ? "bg-primary text-primary-foreground shadow-sm"
-                    : "border border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground"
+                    ? "bg-foreground text-background"
+                    : "border border-border bg-card text-muted-foreground hover:border-foreground/20 hover:text-foreground"
                 )}
               >
                 {item}
@@ -292,12 +242,8 @@ export default function EventsPage() {
 
         <section className="mt-10 flex items-end justify-between">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
-              Upcoming
-            </p>
-
-            <h2 className="mt-2 text-2xl font-bold tracking-tight text-foreground">
-              Technical Events
+            <h2 className="text-lg font-semibold tracking-tight text-foreground">
+              {category === "All" ? "All upcoming events" : category}
             </h2>
           </div>
 
@@ -403,7 +349,7 @@ function EventCard({
   ) => string;
 }) {
   return (
-    <article className="group h-full overflow-hidden rounded-2xl border border-border bg-card transition-all duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-lg">
+    <article className="group h-full overflow-hidden rounded-xl border border-border bg-card shadow-xs transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-0.5 hover:border-foreground/15 hover:shadow-md">
 
       {/* Image */}
 
@@ -416,10 +362,8 @@ function EventCard({
             className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
           />
         ) : (
-          <div className="flex h-full items-center justify-center bg-gradient-brand">
-            <span className="text-8xl font-bold text-white/15">
-              P
-            </span>
+          <div className="bg-aurora grid-pattern flex h-full items-center justify-center bg-muted">
+            <CalendarDays className="h-8 w-8 text-muted-foreground/60" aria-hidden="true" />
           </div>
         )}
 

@@ -19,7 +19,7 @@ import {
 
 import { fetchCurrentUser, guardRole, loginPathFor } from "@/lib/auth";
 
-import VolunteerNavigation from "@/components/layout/VolunteerNavigation";
+import RoleNavigation from "@/components/layout/RoleNavigation";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -28,8 +28,9 @@ import { Spinner } from "@/components/ui/spinner";
 import { StatCard } from "@/components/ui/stat-card";
 import { StatusBadge, LiveDot } from "@/components/ui/status-badge";
 import { EmptyState } from "@/components/ui/empty-state";
-import { Skeleton, SkeletonRows } from "@/components/ui/skeleton";
+import { SkeletonRows } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
+import { friendlyError } from "@/lib/errors";
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL ||
@@ -113,6 +114,7 @@ export default function VolunteerEventPage() {
   const eventId = params.id as string;
 
   const [authorised, setAuthorised] = useState(false);
+  const [viewerRole, setViewerRole] = useState<string | null>(null);
   const [event, setEvent] = useState<VolunteerEvent | null>(null);
 
   /* -------------------- QR scanner state -------------------- */
@@ -175,7 +177,7 @@ export default function VolunteerEventPage() {
 
     const guard = async () => {
       const currentUser = await fetchCurrentUser();
-      const redirectPath = guardRole(currentUser, ["volunteer"], pathname);
+      const redirectPath = guardRole(currentUser, ["volunteer", "student"], pathname);
 
       if (redirectPath) {
         router.replace(redirectPath);
@@ -184,6 +186,7 @@ export default function VolunteerEventPage() {
 
       if (!cancelled) {
         setAuthorised(true);
+        setViewerRole(currentUser?.role ?? null);
       }
     };
 
@@ -244,8 +247,11 @@ export default function VolunteerEventPage() {
         setParticipantsLoading(true);
         setParticipantsError("");
 
+        // The base makes this work whether API_URL is absolute
+        // (local dev) or "/api" (proxied through the website).
         const url = new URL(
-          `${API_URL}/volunteer/events/${eventId}/participants`
+          `${API_URL}/volunteer/events/${eventId}/participants`,
+          window.location.origin
         );
 
         if (query) {
@@ -283,9 +289,7 @@ export default function VolunteerEventPage() {
         console.error("Participant lookup error:", err);
 
         setParticipantsError(
-          err instanceof Error
-            ? err.message
-            : "Unable to load participants"
+          friendlyError(err, "Unable to load participants")
         );
       } finally {
         setParticipantsLoading(false);
@@ -485,7 +489,7 @@ export default function VolunteerEventPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <VolunteerNavigation />
+      <RoleNavigation role={viewerRole} />
 
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
         {/* HEADER */}
@@ -863,7 +867,7 @@ function ParticipantRow({ participant }: { participant: Participant }) {
 
   return (
     <div className="flex items-center gap-3 rounded-xl px-3 py-3 transition-colors hover:bg-accent/50">
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-brand text-sm font-semibold text-white">
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">
         {initial}
       </div>
 

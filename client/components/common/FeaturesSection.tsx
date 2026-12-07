@@ -1,87 +1,83 @@
 import {
-  CalendarDays,
-  QrCode,
   Award,
   BarChart3,
   Bell,
+  CalendarDays,
+  QrCode,
   Users,
 } from "lucide-react";
 
 import { Card } from "@/components/ui/card";
-import { RevealOnScroll, Stagger, StaggerItem } from "@/components/motion/reveal";
+import { Stagger, StaggerItem } from "@/components/motion/reveal";
+import { SectionIntro } from "@/components/landing/LandingSections";
+import { cn } from "@/lib/utils";
 
 const features = [
   {
     icon: CalendarDays,
-    title: "Smart Event Management",
+    title: "Event management",
     description:
-      "Create, publish, schedule, and manage technical events from one centralized platform.",
+      "Create individual or team events with schedules, venues, rules, deadlines and seat limits — then publish when ready.",
+    wide: true,
   },
   {
     icon: QrCode,
-    title: "QR-Based Attendance",
+    title: "QR attendance",
     description:
-      "Verify participants instantly using secure QR codes and eliminate manual attendance.",
+      "Every registration gets a unique pass. Scans are instant and a pass can never be used twice.",
   },
   {
     icon: Award,
-    title: "Instant Certificates",
+    title: "Verifiable certificates",
     description:
-      "Automatically generate and distribute digital certificates after an event.",
-  },
-  {
-    icon: BarChart3,
-    title: "Real-Time Analytics",
-    description:
-      "Track registrations, attendance, participation, and event performance through dashboards.",
-  },
-  {
-    icon: Bell,
-    title: "Smart Notifications",
-    description:
-      "Keep students and organizers updated with event reminders, results, and announcements.",
+      "Winner and participation certificates as PDFs, each with a code anyone can check online.",
   },
   {
     icon: Users,
-    title: "Role-Based Access",
+    title: "Teams & judging",
     description:
-      "Dedicated experiences for students, faculty, volunteers, judges, and administrators.",
+      "Students form teams with a join code; judges score each team against the event's own criteria.",
+  },
+  {
+    icon: Bell,
+    title: "Notifications",
+    description:
+      "Registration confirmations, announcements and results reach participants automatically.",
+  },
+  {
+    icon: BarChart3,
+    title: "Analytics",
+    description:
+      "Registrations, attendance and participation across events and departments, for admins.",
+    wide: true,
   },
 ];
 
 export default function FeaturesSection() {
   return (
-    <section className="bg-background px-4 py-24 sm:px-6">
-      <div className="mx-auto max-w-7xl">
-        {/* Heading */}
-        <RevealOnScroll className="mx-auto max-w-2xl text-center">
-          <p className="text-sm font-semibold uppercase tracking-wider text-primary">
-            Everything in one place
-          </p>
+    <section className="px-4 py-24 sm:px-6">
+      <div className="mx-auto max-w-6xl">
+        <SectionIntro
+          eyebrow="Features"
+          title="Everything an event needs, nothing it doesn't."
+          description="From the first registration to the last certificate, every step happens in the same place."
+        />
 
-          <h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
-            Everything you need to run better events
-          </h2>
-
-          <p className="mt-4 text-muted-foreground">
-            From the first registration to the final certificate, Pedagogy
-            simplifies the entire technical event lifecycle.
-          </p>
-        </RevealOnScroll>
-
-        {/* Features */}
-        <Stagger onScroll className="mt-16 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <Stagger onScroll className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {features.map((feature) => {
             const Icon = feature.icon;
 
             return (
-              <StaggerItem key={feature.title}>
-                <Card interactive className="group h-full p-6">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-subtle text-primary transition-colors group-hover:bg-gradient-brand group-hover:text-white">
+              <StaggerItem
+                key={feature.title}
+                className={cn("h-full", feature.wide && "lg:col-span-2")}
+              >
+                <Card interactive className="h-full p-6">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-subtle text-primary transition-colors duration-300 group-hover/card:bg-primary group-hover/card:text-primary-foreground">
                     <Icon className="h-5 w-5" aria-hidden="true" />
                   </div>
 
-                  <h3 className="mt-5 text-lg font-semibold">{feature.title}</h3>
+                  <h3 className="mt-5 font-semibold">{feature.title}</h3>
 
                   <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                     {feature.description}

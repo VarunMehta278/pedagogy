@@ -4,6 +4,7 @@ import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
+  GraduationCap,
   Eye,
   EyeOff,
   KeyRound,
@@ -23,6 +24,8 @@ import { FieldError, Input, Label } from "@/components/ui/input";
 import { Alert } from "@/components/ui/alert";
 import { Spinner } from "@/components/ui/spinner";
 import { FadeIn } from "@/components/motion/reveal";
+import { AuthDecor, AuthPassCard } from "@/components/auth/auth-showcase";
+import { friendlyError } from "@/lib/errors";
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL ||
@@ -179,9 +182,7 @@ export default function LoginPage() {
       console.error("Login error:", error);
 
       setError(
-        error instanceof Error
-          ? error.message
-          : "Unable to login"
+        friendlyError(error, "Unable to login")
       );
 
       setLoading(false);
@@ -195,8 +196,8 @@ export default function LoginPage() {
   if (checkingSession) {
     return (
       <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background px-6">
-        <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-brand shadow-brand">
-          <Spinner className="h-5 w-5 text-white" />
+        <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
+          <Spinner className="h-5 w-5" />
         </div>
         <p className="text-sm text-muted-foreground">Loading…</p>
       </main>
@@ -217,8 +218,8 @@ export default function LoginPage() {
                 href="/"
                 className="inline-flex items-center gap-2.5"
               >
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-brand text-sm font-bold text-white shadow-brand">
-                  P
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+                  <GraduationCap className="h-4 w-4" aria-hidden="true" />
                 </div>
                 <span className="text-lg font-bold tracking-tight text-foreground">
                   Pedagogy
@@ -368,9 +369,8 @@ export default function LoginPage() {
         </div>
 
         {/* Branded side */}
-        <div className="relative hidden overflow-hidden bg-gradient-brand lg:flex lg:flex-col lg:justify-between lg:p-12">
-          <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full border border-white/10" />
-          <div className="absolute -bottom-32 -left-20 h-80 w-80 rounded-full border border-white/10" />
+        <div className="relative hidden overflow-hidden bg-brand-panel lg:flex lg:flex-col lg:justify-between lg:p-12">
+          <AuthDecor />
 
           <div className="relative z-10 flex items-center gap-2 text-sm font-medium text-white/80">
             <Sparkles className="h-4 w-4" aria-hidden="true" />
@@ -393,9 +393,11 @@ export default function LoginPage() {
             </p>
           </div>
 
+          <AuthPassCard />
+
           <p className="relative z-10 text-xs text-white/60">
-            Trusted across departments for events, registrations and
-            verified certificates.
+            One account for events, registrations, QR passes and
+            certificates.
           </p>
         </div>
 

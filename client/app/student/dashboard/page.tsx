@@ -32,6 +32,7 @@ import { Skeleton, SkeletonText } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { FadeIn, Stagger, StaggerItem } from "@/components/motion/reveal";
 import { cn } from "@/lib/utils";
+import { useRoleGuard } from "@/hooks/use-role-guard";
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL ||
@@ -114,6 +115,8 @@ type Notification = {
 };
 
 export default function StudentDashboardPage() {
+  useRoleGuard(["student"]);
+
   const router = useRouter();
 
   const [user, setUser] = useState<User | null>(null);
@@ -132,7 +135,7 @@ export default function StudentDashboardPage() {
     loadDashboard();
   }, []);
 
-  const loadDashboard = async () => {
+  async function loadDashboard() {
     setLoading(true);
     setError("");
 
@@ -260,7 +263,7 @@ export default function StudentDashboardPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }
 
   const handleLogout = async () => {
     try {
@@ -362,7 +365,7 @@ export default function StudentDashboardPage() {
         <StudentNavigation />
 
         <div className="mx-auto max-w-7xl px-4 sm:px-6 py-8 sm:py-10">
-          <div className="rounded-3xl border border-border bg-card p-8 md:p-10">
+          <div className="rounded-2xl border border-border bg-card p-8 md:p-10">
             <Skeleton className="h-3 w-32" />
             <Skeleton className="mt-4 h-9 w-64" />
             <SkeletonText lines={2} className="mt-4 max-w-xl" />
@@ -386,14 +389,14 @@ export default function StudentDashboardPage() {
               {Array.from({ length: 2 }).map((_, index) => (
                 <div
                   key={index}
-                  className="rounded-3xl border border-border bg-card p-5"
+                  className="rounded-2xl border border-border bg-card p-5"
                 >
                   <SkeletonText lines={3} />
                 </div>
               ))}
             </div>
 
-            <div className="rounded-3xl border border-border bg-card p-6">
+            <div className="rounded-2xl border border-border bg-card p-6">
               <SkeletonText lines={4} />
             </div>
           </div>
@@ -422,7 +425,7 @@ export default function StudentDashboardPage() {
         {/* Welcome */}
 
         <FadeIn>
-          <section className="relative overflow-hidden rounded-3xl border border-border bg-card p-6 sm:p-8 md:p-10">
+          <section className="relative overflow-hidden rounded-2xl border border-border bg-card p-6 sm:p-8 md:p-10">
             <div className="bg-aurora pointer-events-none absolute inset-0" aria-hidden="true" />
 
             <div className="relative flex flex-col justify-between gap-8 md:flex-row md:items-end">
@@ -561,7 +564,7 @@ export default function StudentDashboardPage() {
                       <Link
                         key={registration.id}
                         href={`/events/${event.id}`}
-                        className="group block rounded-3xl border border-border bg-card p-5 shadow-sm transition-all duration-300 ease-out hover:-translate-y-1 hover:border-primary/30 hover:shadow-lg"
+                        className="group block rounded-2xl border border-border bg-card p-5 shadow-sm transition-all duration-300 ease-out hover:-translate-y-1 hover:border-primary/30 hover:shadow-lg"
                       >
                         <div className="flex gap-5">
                           {/* Event Image */}
@@ -631,9 +634,9 @@ export default function StudentDashboardPage() {
           <div className="space-y-8">
             {/* Profile Card */}
 
-            <section className="rounded-3xl border border-border bg-card p-6">
+            <section className="rounded-2xl border border-border bg-card p-6">
               <div className="flex items-center gap-4">
-                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gradient-brand text-lg font-semibold text-white shadow-brand">
+                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-primary text-lg font-semibold text-primary-foreground">
                   {getInitials(user.name)}
                 </div>
 
@@ -683,7 +686,7 @@ export default function StudentDashboardPage() {
 
             {/* Recent Activity */}
 
-            <section className="rounded-3xl border border-border bg-card p-6">
+            <section className="rounded-2xl border border-border bg-card p-6">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-xs font-medium uppercase tracking-[0.15em] text-muted-foreground">

@@ -55,18 +55,12 @@ export default function NotificationBell() {
   const [loading, setLoading] =
     useState(false);
 
+  // "Now" for the relative timestamps, refreshed on every fetch so
+  // render stays pure.
+  const [now, setNow] = useState(() => Date.now());
+
   const containerRef =
     useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    fetchNotifications();
-
-    const interval = setInterval(() => {
-      fetchNotifications(true);
-    }, 30000);
-
-    return () => clearInterval(interval);
-  }, []);
 
   useEffect(() => {
     const handleClickOutside = (
@@ -95,9 +89,10 @@ export default function NotificationBell() {
     };
   }, []);
 
-  const fetchNotifications = async (
+  async function fetchNotifications(
     background = false
-  ) => {
+  ) {
+    setNow(Date.now());
     try {
       if (!background) {
         setLoading(true);
@@ -136,7 +131,17 @@ export default function NotificationBell() {
         setLoading(false);
       }
     }
-  };
+  }
+
+  useEffect(() => {
+    fetchNotifications();
+
+    const interval = setInterval(() => {
+      fetchNotifications(true);
+    }, 30000);
+
+    return () => clearInterval(interval);
+  }, []);
 
   const markAsRead = async (
     notificationId: string
@@ -238,7 +243,7 @@ export default function NotificationBell() {
     date: string
   ) => {
     const seconds = Math.floor(
-      (Date.now() -
+      (now -
         new Date(date).getTime()) /
         1000
     );
@@ -392,7 +397,7 @@ export default function NotificationBell() {
                 </div>
 
                 <h4 className="mt-4 text-sm font-semibold text-foreground">
-                  You're all caught up
+                  You&rsquo;re all caught up
                 </h4>
 
                 <p className="mt-1 text-xs leading-5 text-muted-foreground">

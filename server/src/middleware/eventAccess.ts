@@ -181,8 +181,10 @@ export const denyUnlessVolunteerAssigned = async (
  */
 export const findUserWithRole = async (
   userId: string,
-  role: string
+  role: string | readonly string[]
 ) => {
+  const allowed: readonly string[] = typeof role === "string" ? [role] : role;
+
   const { data, error } = await supabase
     .from("users")
     .select("id, name, email, role, department")
@@ -199,7 +201,7 @@ export const findUserWithRole = async (
     return { user: null, failed: false, wrongRole: false };
   }
 
-  if (data.role !== role) {
+  if (!allowed.includes(data.role)) {
     return { user: data, failed: false, wrongRole: true };
   }
 

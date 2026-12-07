@@ -1,3 +1,4 @@
+import { checkText } from "../utils/validate";
 import { Response } from "express";
 import { supabase } from "../config/supabase";
 import { AuthRequest } from "../middleware/authMiddleware";
@@ -190,14 +191,20 @@ export const createEventAnnouncement = async (
     }
 
     const { eventId } = req.params;
-    const { title, message } = req.body;
+    const titleCheck = checkText(req.body?.title, "Title", { required: true, max: 120 });
+    const messageCheck = checkText(req.body?.message, "Message", { required: true, max: 2000 });
 
-    if (!title?.trim() || !message?.trim()) {
+    if (!titleCheck.ok || !messageCheck.ok) {
       return res.status(400).json({
         success: false,
-        message: "Title and message are required",
+        message: !titleCheck.ok
+          ? titleCheck.message
+          : (messageCheck as { message: string }).message,
       });
     }
+
+    const title = titleCheck.value as string;
+    const message = messageCheck.value as string;
 
     const resolvedEventId = Array.isArray(eventId)
       ? eventId[0]

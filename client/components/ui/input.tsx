@@ -3,7 +3,7 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 const fieldBase = [
-  "w-full rounded-xl border border-input bg-card text-foreground",
+  "w-full rounded-lg border border-input bg-card text-foreground",
   "placeholder:text-muted-foreground/70",
   "transition-all duration-200 ease-out",
   "hover:border-primary/30",
@@ -15,10 +15,10 @@ const fieldBase = [
 export function Input({
   className,
   ...props
-}: React.InputHTMLAttributes<HTMLInputElement>) {
+}: React.ComponentProps<"input">) {
   return (
     <input
-      className={cn(fieldBase, "h-11 px-3.5 text-sm", className)}
+      className={cn(fieldBase, "h-10 px-3 text-sm", className)}
       {...props}
     />
   );
@@ -30,7 +30,7 @@ export function Textarea({
 }: React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
   return (
     <textarea
-      className={cn(fieldBase, "min-h-28 resize-y px-3.5 py-3 text-sm", className)}
+      className={cn(fieldBase, "min-h-28 resize-y px-3 py-2.5 text-sm", className)}
       {...props}
     />
   );
@@ -50,7 +50,7 @@ export function Select({
     <select
       className={cn(
         fieldBase,
-        "h-11 cursor-pointer appearance-none bg-no-repeat py-0 pl-3.5 pr-10 text-sm",
+        "h-10 cursor-pointer appearance-none bg-no-repeat py-0 pl-3 pr-10 text-sm",
         "bg-[length:1.25rem] bg-[position:right_0.625rem_center]",
         "bg-[image:url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23888%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m6%209%206%206%206-6%22%2F%3E%3C%2Fsvg%3E')]",
         className

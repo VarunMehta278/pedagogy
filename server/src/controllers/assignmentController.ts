@@ -16,6 +16,13 @@ import {
  * Judges and volunteers are handled by the same code with the role
  * swapped, because the two flows are identical apart from which
  * table and column they touch.
+ *
+ * Volunteering and judging are PER-EVENT assignments, not identities
+ * (Dec 2026). A student assigned as a volunteer stays a student —
+ * they can still register for other events and keep their
+ * certificates. So the pool for each kind is a set of roles:
+ *   volunteer ← students, plus legacy "volunteer" accounts
+ *   judge     ← faculty, plus "judge" accounts (outside experts)
  */
 
 type Kind = "judge" | "volunteer";
@@ -24,13 +31,13 @@ const config = {
   judge: {
     table: "event_judges",
     column: "judge_id",
-    role: "judge",
+    roles: ["judge", "faculty"],
     label: "Judge",
   },
   volunteer: {
     table: "event_volunteers",
     column: "volunteer_id",
-    role: "volunteer",
+    roles: ["student", "volunteer"],
     label: "Volunteer",
   },
 } as const;
@@ -109,7 +116,7 @@ const assign = async (
   res: Response,
   kind: Kind
 ) => {
-  const { table, column, role, label } = config[kind];
+  const { table, column, roles, label } = config[kind];
 
   const eventId = paramId(req.params.id);
 
@@ -175,7 +182,7 @@ const assign = async (
 
   for (const id of Array.from(new Set(ids))) {
     const { user, failed: lookupFailed, wrongRole } =
-      await findUserWithRole(id, role);
+      await findUserWithRole(id, roles);
 
     if (lookupFailed) {
       return res.status(500).json({
@@ -194,7 +201,10 @@ const assign = async (
     if (wrongRole) {
       return res.status(400).json({
         success: false,
-        message: `${user.name} is not a ${kind}. An admin can change their role first.`,
+        message:
+          kind === "volunteer"
+            ? `${user.name} can't be a volunteer — only students can be assigned.`
+            : `${user.name} can't be a judge — only faculty or judge accounts can be assigned.`,
       });
     }
 
@@ -344,29 +354,42 @@ export const removeVolunteer = (req: AuthRequest, res: Response) =>
   unassign(req, res, "volunteer");
 
 /*
- * The pool faculty picks from. Only judges and volunteers are
- * returned, never students, so the assignment UI cannot offer
- * someone who would then be rejected.
+ * The pool faculty picks from: students for volunteers, faculty and
+ * judge accounts for judges. Students can number in the thousands, so
+ * the list is searchable (?q=) and capped.
  */
 export const getAssignableUsers = async (
   req: AuthRequest,
   res: Response
 ) => {
-  const role =
+  const kind =
     typeof req.query.role === "string" ? req.query.role : "";
 
-  if (role !== "judge" && role !== "volunteer") {
+  if (kind !== "judge" && kind !== "volunteer") {
     return res.status(400).json({
       success: false,
       message: "role must be judge or volunteer",
     });
   }
 
-  const { data, error } = await supabase
+  const rawQuery =
+    typeof req.query.q === "string" ? req.query.q.trim().slice(0, 80) : "";
+
+  // Strip characters that have meaning inside a PostgREST or() filter.
+  const q = rawQuery.replace(/[,()*%\\]/g, " ").trim();
+
+  let query = supabase
     .from("users")
-    .select("id, name, email, department, profile_image")
-    .eq("role", role)
-    .order("name", { ascending: true });
+    .select("id, name, email, role, department, year, profile_image")
+    .in("role", [...config[kind].roles])
+    .order("name", { ascending: true })
+    .limit(50);
+
+  if (q) {
+    query = query.or(`name.ilike.%${q}%,email.ilike.%${q}%`);
+  }
+
+  const { data, error } = await query;
 
   if (error) {
     console.error("Assignable users error:", error);

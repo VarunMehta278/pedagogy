@@ -40,6 +40,8 @@ import {
   FieldError,
 } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { friendlyError } from "@/lib/errors";
+import { useRoleGuard } from "@/hooks/use-role-guard";
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL ||
@@ -199,6 +201,8 @@ function initials(name?: string | null) {
 }
 
 export default function FacultyManageEventPage() {
+  useRoleGuard(["faculty", "admin"]);
+
   const params = useParams();
   const router = useRouter();
 
@@ -390,9 +394,7 @@ export default function FacultyManageEventPage() {
       );
 
       setError(
-        err instanceof Error
-          ? err.message
-          : "Unable to load event"
+        friendlyError(err, "Unable to load event")
       );
     } finally {
       setLoading(false);
@@ -745,7 +747,7 @@ export default function FacultyManageEventPage() {
           <div className="space-y-8">
             <Skeleton className="h-5 w-32" />
 
-            <Skeleton className="h-72 rounded-3xl sm:h-80" />
+            <Skeleton className="h-72 rounded-2xl sm:h-80" />
 
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {[1, 2, 3, 4].map((item) => (
@@ -782,12 +784,12 @@ export default function FacultyManageEventPage() {
             tone="destructive"
             action={
               <>
-                <Link href="/faculty/events">
-                  <Button variant="outline">
+                <Button variant="outline" asChild>
+                  <Link href="/faculty/events">
                     <ArrowLeft size={16} aria-hidden="true" />
                     Back to events
-                  </Button>
-                </Link>
+                  </Link>
+                </Button>
 
                 <Button onClick={loadEvent}>Try again</Button>
               </>
@@ -803,15 +805,24 @@ export default function FacultyManageEventPage() {
       <FacultyNavigation />
 
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
-        {/* BACK */}
+        {/* BACK + EDIT */}
 
-        <Link
-          href="/faculty/events"
-          className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-        >
-          <ArrowLeft size={16} aria-hidden="true" />
-          Back to events
-        </Link>
+        <div className="flex items-center justify-between gap-4">
+          <Link
+            href="/faculty/events"
+            className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+          >
+            <ArrowLeft size={16} aria-hidden="true" />
+            Back to events
+          </Link>
+
+          <Button variant="outline" size="sm" asChild>
+            <Link href={`/faculty/events/${event.id}/edit`}>
+              <Pencil size={15} aria-hidden="true" />
+              Edit details
+            </Link>
+          </Button>
+        </div>
 
         {/* ERROR BANNER */}
 
@@ -823,7 +834,7 @@ export default function FacultyManageEventPage() {
 
         {/* HEADER */}
 
-        <section className="mt-7 overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
+        <section className="mt-6 overflow-hidden rounded-2xl border border-border bg-card shadow-xs">
           <div className="relative h-72 bg-muted sm:h-80">
             {event.image_url ? (
               <img
@@ -1183,12 +1194,12 @@ export default function FacultyManageEventPage() {
                   </div>
                 )}
 
-                <Link href={`/faculty/events/${event.id}/scanner`}>
-                  <Button className="mt-6">
+                <Button className="mt-6" asChild>
+                  <Link href={`/faculty/events/${event.id}/scanner`}>
                     <QrCode size={16} aria-hidden="true" />
                     Open QR scanner
-                  </Button>
-                </Link>
+                  </Link>
+                </Button>
               </CardContent>
             </Card>
 

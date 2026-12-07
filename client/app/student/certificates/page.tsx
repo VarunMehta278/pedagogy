@@ -24,6 +24,8 @@ import { SkeletonGrid } from "@/components/ui/skeleton";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { FadeIn, Stagger, StaggerItem } from "@/components/motion/reveal";
+import { friendlyError } from "@/lib/errors";
+import { useRoleGuard } from "@/hooks/use-role-guard";
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL ||
@@ -52,6 +54,8 @@ type Certificate = {
 };
 
 export default function MyCertificatesPage() {
+  useRoleGuard(["student"]);
+
   const router = useRouter();
 
   const [certificates, setCertificates] =
@@ -67,7 +71,7 @@ export default function MyCertificatesPage() {
     loadCertificates();
   }, []);
 
-  const loadCertificates = async () => {
+  async function loadCertificates() {
     try {
       setLoading(true);
       setError("");
@@ -107,14 +111,12 @@ export default function MyCertificatesPage() {
       );
 
       setError(
-        err instanceof Error
-          ? err.message
-          : "Failed to load certificates"
+        friendlyError(err, "Failed to load certificates")
       );
     } finally {
       setLoading(false);
     }
-  };
+  }
 
   const formatDate = (
     date?: string | null
@@ -336,10 +338,10 @@ function CertificateCard({
   const isWinner = certificate.certificate_type === "winner";
 
   return (
-    <article className="group relative overflow-hidden rounded-2xl bg-gradient-brand p-[1.5px] shadow-sm transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-xl">
+    <article className="group relative overflow-hidden rounded-xl border border-border bg-card shadow-xs transition-[transform,box-shadow] duration-300 ease-out hover:-translate-y-0.5 hover:shadow-md">
       <div className="overflow-hidden rounded-[calc(1rem-1.5px)] bg-card">
         {/* Certificate header — brand seal treatment */}
-        <div className="relative overflow-hidden bg-gradient-brand px-6 py-7 text-white">
+        <div className="bg-brand-panel relative overflow-hidden px-6 py-7 text-white">
           <div className="absolute -right-10 -top-10 h-32 w-32 rounded-full border border-primary-foreground/15" aria-hidden="true" />
           <div className="absolute -bottom-16 -left-10 h-40 w-40 rounded-full border border-primary-foreground/10" aria-hidden="true" />
 

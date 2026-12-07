@@ -15,7 +15,7 @@ import {
 
 import { fetchCurrentUser, guardRole, type AuthUser } from "@/lib/auth";
 
-import VolunteerNavigation from "@/components/layout/VolunteerNavigation";
+import RoleNavigation from "@/components/layout/RoleNavigation";
 import { Button } from "@/components/ui/button";
 import { StatCard } from "@/components/ui/stat-card";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -24,6 +24,7 @@ import { Alert } from "@/components/ui/alert";
 import { Skeleton, SkeletonText } from "@/components/ui/skeleton";
 import { FadeIn, Stagger, StaggerItem } from "@/components/motion/reveal";
 import { cn } from "@/lib/utils";
+import { friendlyError } from "@/lib/errors";
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL ||
@@ -105,7 +106,7 @@ export default function VolunteerDashboardPage() {
       setError("");
 
       const currentUser = await fetchCurrentUser();
-      const redirectPath = guardRole(currentUser, ["volunteer"], pathname);
+      const redirectPath = guardRole(currentUser, ["volunteer", "student"], pathname);
 
       if (redirectPath) {
         router.replace(redirectPath);
@@ -137,9 +138,7 @@ export default function VolunteerDashboardPage() {
       console.error("Volunteer dashboard error:", err);
 
       setError(
-        err instanceof Error
-          ? err.message
-          : "Unable to load your assigned events"
+        friendlyError(err, "Unable to load your assigned events")
       );
     } finally {
       setLoading(false);
@@ -180,7 +179,7 @@ export default function VolunteerDashboardPage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-background">
-        <VolunteerNavigation />
+        <RoleNavigation role={user?.role} />
 
         <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
           <div className="space-y-8">
@@ -213,7 +212,7 @@ export default function VolunteerDashboardPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <VolunteerNavigation />
+      <RoleNavigation role={user?.role} />
 
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
         {/* ERROR */}
@@ -236,9 +235,12 @@ export default function VolunteerDashboardPage() {
         {/* HERO */}
 
         <FadeIn>
-          <section className="mb-10">
+          <section className="relative mb-10 isolate overflow-hidden rounded-2xl border border-border bg-card p-6 sm:p-8 md:p-10">
+            <div className="bg-aurora pointer-events-none absolute inset-0 -z-10" aria-hidden="true" />
+            <div className="relative flex flex-col justify-between gap-6 md:flex-row md:items-end">
+            <div>
             <p className="mb-2 text-xs font-semibold uppercase tracking-[0.12em] text-primary">
-              Volunteer Workspace
+              Volunteering
             </p>
 
             <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
@@ -251,6 +253,8 @@ export default function VolunteerDashboardPage() {
               event to scan registration QR codes or look up a
               participant at the door.
             </p>
+            </div>
+            </div>
           </section>
         </FadeIn>
 
@@ -387,13 +391,13 @@ function VolunteerEventCard({ event }: { event: VolunteerEvent }) {
         </div>
       </div>
 
-      <Link href={`/volunteer/events/${event.id}`} className="mt-5">
-        <Button variant="default" block>
+      <Button variant="default" block asChild>
+        <Link href={`/volunteer/events/${event.id}`} className="mt-5">
           <ScanLine size={16} aria-hidden="true" />
           Open check-in
           <ChevronRight size={16} aria-hidden="true" />
-        </Button>
-      </Link>
+        </Link>
+      </Button>
     </div>
   );
 }

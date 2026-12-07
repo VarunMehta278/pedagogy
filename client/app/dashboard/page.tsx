@@ -56,8 +56,8 @@ export default function DashboardRedirect() {
       <div className="bg-aurora pointer-events-none absolute inset-0" aria-hidden="true" />
 
       <div className="relative text-center">
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-brand shadow-brand-lg">
-          <Spinner className="h-6 w-6 text-white" />
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
+          <Spinner className="h-6 w-6" />
         </div>
 
         <h1 className="mt-6 text-lg font-semibold tracking-tight text-foreground">

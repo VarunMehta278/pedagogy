@@ -39,6 +39,8 @@ import { PageHeader, SectionHeading } from "@/components/ui/page-header";
 import { Button } from "@/components/ui/button";
 import { Skeleton, SkeletonText } from "@/components/ui/skeleton";
 import { FadeIn } from "@/components/motion/reveal";
+import { friendlyError } from "@/lib/errors";
+import { useRoleGuard } from "@/hooks/use-role-guard";
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL ||
@@ -124,6 +126,8 @@ type Analytics = {
 };
 
 export default function AdminAnalyticsPage() {
+  useRoleGuard(["admin"]);
+
   const router = useRouter();
 
   const [analytics, setAnalytics] =
@@ -175,9 +179,7 @@ export default function AdminAnalyticsPage() {
       console.error(err);
 
       setError(
-        err instanceof Error
-          ? err.message
-          : "Failed to load analytics"
+        friendlyError(err, "Failed to load analytics")
       );
     } finally {
       setLoading(false);
@@ -500,7 +502,7 @@ export default function AdminAnalyticsPage() {
 
                     <div className="h-2 overflow-hidden rounded-full bg-muted">
                       <div
-                        className="h-full rounded-full bg-gradient-brand transition-all duration-500"
+                        className="h-full rounded-full bg-primary transition-all duration-500"
                         style={{ width: `${percentage}%` }}
                       />
                     </div>

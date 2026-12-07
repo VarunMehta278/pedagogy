@@ -31,7 +31,7 @@ export const authenticate = (
       throw new Error("JWT_SECRET is missing from .env");
     }
 
-    const decoded = jwt.verify(token, jwtSecret);
+    const decoded = jwt.verify(token, jwtSecret, { algorithms: ["HS256"] });
 
     if (
       typeof decoded !== "object" ||
@@ -93,7 +93,7 @@ export const optionalAuthenticate = (
   }
 
   try {
-    const decoded = jwt.verify(token, jwtSecret);
+    const decoded = jwt.verify(token, jwtSecret, { algorithms: ["HS256"] });
 
     if (
       typeof decoded === "object" &&

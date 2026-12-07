@@ -26,6 +26,9 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { FadeIn } from "@/components/motion/reveal";
 import { toast } from "@/lib/toast";
+import { friendlyError } from "@/lib/errors";
+import { ChangePasswordCard } from "@/components/account/ChangePasswordCard";
+import { useRoleGuard } from "@/hooks/use-role-guard";
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL ||
@@ -42,6 +45,8 @@ type User = {
 };
 
 export default function StudentProfilePage() {
+  useRoleGuard(["student"]);
+
   const router = useRouter();
 
   const [user, setUser] = useState<User | null>(null);
@@ -226,9 +231,7 @@ export default function StudentProfilePage() {
       );
 
       toast.error(
-        error instanceof Error
-          ? error.message
-          : "Failed to update your profile."
+        friendlyError(error, "Failed to update your profile.")
       );
     } finally {
       setSaving(false);
@@ -289,7 +292,7 @@ export default function StudentProfilePage() {
 
         {loading ? (
           <div className="mt-8 grid gap-6 lg:grid-cols-[280px_1fr]">
-            <div className="h-fit rounded-3xl border border-border bg-card p-6">
+            <div className="h-fit rounded-2xl border border-border bg-card p-6">
               <div className="flex flex-col items-center text-center">
                 <Skeleton className="h-24 w-24 rounded-full" />
                 <Skeleton className="mt-5 h-5 w-32" />
@@ -300,7 +303,7 @@ export default function StudentProfilePage() {
               </div>
             </div>
 
-            <div className="rounded-3xl border border-border bg-card p-6 sm:p-8">
+            <div className="rounded-2xl border border-border bg-card p-6 sm:p-8">
               <Skeleton className="h-5 w-48" />
               <div className="mt-7 space-y-6">
                 {Array.from({ length: 4 }).map((_, index) => (
@@ -312,7 +315,7 @@ export default function StudentProfilePage() {
         ) : user ? (
           <div className="mt-8 grid gap-6 lg:grid-cols-[280px_1fr]">
             {/* Profile Summary */}
-            <aside className="h-fit rounded-3xl border border-border bg-card p-6">
+            <aside className="h-fit rounded-2xl border border-border bg-card p-6">
               <div className="flex flex-col items-center text-center">
                 {user.profile_image ? (
                   <img
@@ -321,7 +324,7 @@ export default function StudentProfilePage() {
                     className="h-24 w-24 rounded-full object-cover shadow-brand"
                   />
                 ) : (
-                  <div className="flex h-24 w-24 items-center justify-center rounded-full bg-gradient-brand text-2xl font-bold text-white shadow-brand">
+                  <div className="flex h-24 w-24 items-center justify-center rounded-full bg-primary text-2xl font-bold text-primary-foreground">
                     {initials}
                   </div>
                 )}
@@ -379,7 +382,7 @@ export default function StudentProfilePage() {
             </aside>
 
             {/* Profile Form */}
-            <section className="rounded-3xl border border-border bg-card p-6 sm:p-8">
+            <section className="rounded-2xl border border-border bg-card p-6 sm:p-8">
               <div className="flex flex-col justify-between gap-4 border-b border-border pb-6 sm:flex-row sm:items-center">
                 <div>
                   <h2 className="text-lg font-semibold tracking-tight">
@@ -509,9 +512,11 @@ export default function StudentProfilePage() {
                 )}
               </form>
             </section>
+
+            <ChangePasswordCard className="lg:col-span-full" />
           </div>
         ) : (
-          <div className="mt-8 rounded-3xl border border-border bg-card p-10 text-center">
+          <div className="mt-8 rounded-2xl border border-border bg-card p-10 text-center">
             <UserRound className="mx-auto h-8 w-8 text-muted-foreground" aria-hidden="true" />
 
             <h2 className="mt-4 text-lg font-semibold">

@@ -69,9 +69,16 @@ export function safeRedirect(
 ) {
   if (!value) return fallback;
 
+  /*
+   * "//evil.com" and "/\\evil.com" are both treated by browsers as
+   * protocol-relative URLs to another site, so a backslash or a
+   * control character anywhere rejects the value too.
+   */
   if (
     !value.startsWith("/") ||
-    value.startsWith("//")
+    value.startsWith("//") ||
+    value.includes("\\") ||
+    /[\u0000-\u001f]/.test(value)
   ) {
     return fallback;
   }

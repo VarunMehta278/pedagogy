@@ -2,13 +2,14 @@
 
 import * as React from "react";
 import {
+  ScanLine,
   Award,
   Bell,
   CalendarDays,
   LayoutDashboard,
   LogOut,
   Menu,
-  ShieldCheck,
+  GraduationCap,
   Ticket,
   UserRound,
   X,
@@ -21,6 +22,8 @@ import NotificationBell from "@/components/common/NotificationBell";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { NavActivePill } from "@/components/layout/nav-active-pill";
+import { useHasAssignments } from "@/hooks/use-assignments";
 import { clearSession } from "@/lib/auth";
 
 const API_URL =
@@ -65,12 +68,29 @@ export default function StudentNavigation() {
   const router = useRouter();
 
   const [loggingOut, setLoggingOut] = React.useState(false);
+
+  /*
+   * Volunteering is a per-event assignment. The link appears only for
+   * students who have been assigned to at least one event.
+   */
+  const isVolunteer = useHasAssignments("volunteer");
+  const items = isVolunteer
+    ? [
+        ...navigation.slice(0, 4),
+        { label: "Volunteering", href: "/volunteer/dashboard", icon: ScanLine },
+        ...navigation.slice(4),
+      ]
+    : navigation;
   const [drawerOpen, setDrawerOpen] = React.useState(false);
 
-  // Close the mobile drawer whenever the route changes.
-  React.useEffect(() => {
+  // Close the mobile drawer whenever the route changes. Adjusting
+  // state during render (rather than in an effect) avoids a second
+  // render pass with the drawer still open.
+  const [drawerPath, setDrawerPath] = React.useState(pathname);
+  if (drawerPath !== pathname) {
+    setDrawerPath(pathname);
     setDrawerOpen(false);
-  }, [pathname]);
+  }
 
   // Lock page scroll while the drawer is open.
   React.useEffect(() => {
@@ -105,7 +125,13 @@ export default function StudentNavigation() {
     }
   };
 
+  /*
+   * The drawer is a sibling of <header>, not a child: the header's
+   * backdrop-filter makes it the containing block for position:fixed
+   * descendants, which clipped the full-screen drawer to the 64px bar.
+   */
   return (
+    <>
     <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="flex h-16 items-center justify-between gap-4">
@@ -113,8 +139,8 @@ export default function StudentNavigation() {
             href="/student/dashboard"
             className="flex shrink-0 items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-brand text-white shadow-brand">
-              <ShieldCheck size={17} aria-hidden="true" />
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+              <GraduationCap size={17} aria-hidden="true" />
             </div>
 
             <div className="hidden sm:block">
@@ -130,7 +156,7 @@ export default function StudentNavigation() {
 
           {/* Desktop nav */}
           <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
-            {navigation.map((item) => {
+            {items.map((item) => {
               const Icon = item.icon;
               const active = isActive(item.href);
 
@@ -140,14 +166,17 @@ export default function StudentNavigation() {
                   href={item.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-sm font-medium transition-all duration-200",
+                    "relative inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-sm font-medium transition-colors duration-200",
                     active
-                      ? "bg-brand-subtle text-primary shadow-xs"
+                      ? "text-primary"
                       : "text-muted-foreground hover:bg-accent hover:text-foreground"
                   )}
                 >
-                  <Icon size={15} aria-hidden="true" />
-                  {item.label}
+                  {active && (
+                    <NavActivePill className="rounded-full bg-brand-subtle shadow-xs ring-1 ring-primary/15" />
+                  )}
+                  <Icon size={15} aria-hidden="true" className="relative" />
+                  <span className="relative">{item.label}</span>
                 </Link>
               );
             })}
@@ -182,6 +211,7 @@ export default function StudentNavigation() {
           </div>
         </div>
       </div>
+    </header>
 
       {/* Mobile drawer */}
       <div
@@ -211,8 +241,8 @@ export default function StudentNavigation() {
         >
           <div className="flex h-16 shrink-0 items-center justify-between border-b border-border px-5">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-brand text-white shadow-brand">
-                <ShieldCheck size={17} aria-hidden="true" />
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+                <GraduationCap size={17} aria-hidden="true" />
               </div>
               <p className="text-sm font-semibold text-foreground">Pedagogy</p>
             </div>
@@ -231,7 +261,7 @@ export default function StudentNavigation() {
             className="flex-1 space-y-1 overflow-y-auto px-3 py-4"
             aria-label="Primary"
           >
-            {navigation.map((item) => {
+            {items.map((item) => {
               const Icon = item.icon;
               const active = isActive(item.href);
 
@@ -268,6 +298,6 @@ export default function StudentNavigation() {
           </div>
         </div>
       </div>
-    </header>
+    </>
   );
 }

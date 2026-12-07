@@ -32,6 +32,8 @@ import { Alert } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton, SkeletonRows } from "@/components/ui/skeleton";
 import { FadeIn } from "@/components/motion/reveal";
+import { friendlyError } from "@/lib/errors";
+import { useRoleGuard } from "@/hooks/use-role-guard";
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL ||
@@ -122,6 +124,8 @@ function eventViewHref(event: Event) {
 }
 
 export default function AdminEventsPage() {
+  useRoleGuard(["admin"]);
+
   const router = useRouter();
 
   const [events, setEvents] = useState<Event[]>(
@@ -263,9 +267,7 @@ export default function AdminEventsPage() {
       console.error(err);
 
       setError(
-        err instanceof Error
-          ? err.message
-          : "Failed to load events"
+        friendlyError(err, "Failed to load events")
       );
     } finally {
       setLoading(false);
@@ -362,9 +364,7 @@ export default function AdminEventsPage() {
       console.error(err);
 
       toast.error(
-        err instanceof Error
-          ? err.message
-          : "Failed to update event"
+        friendlyError(err, "Failed to update event")
       );
     } finally {
       setUpdatingId(null);
@@ -411,9 +411,7 @@ export default function AdminEventsPage() {
       console.error(err);
 
       toast.error(
-        err instanceof Error
-          ? err.message
-          : "Failed to delete event"
+        friendlyError(err, "Failed to delete event")
       );
     } finally {
       setUpdatingId(null);

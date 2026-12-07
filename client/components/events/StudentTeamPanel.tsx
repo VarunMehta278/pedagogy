@@ -70,6 +70,7 @@ const call = async (path: string, init?: RequestInit) => {
     ...init,
   });
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped JSON from our own API, read field by field below
   let payload: any = null;
 
   try {

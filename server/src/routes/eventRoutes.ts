@@ -2,6 +2,7 @@ import { Router } from "express";
 
 import {
   createEvent,
+  updateEvent,
   getEvents,
   getEventById,
   getMyEvents,
@@ -203,6 +204,14 @@ router.put(
   authenticate,
   authorize("faculty", "admin"),
   updateEventStatus
+);
+
+// Edit event details (organiser or admin)
+router.put(
+  "/:id",
+  authenticate,
+  authorize("faculty", "admin"),
+  updateEvent
 );
 
 export default router;

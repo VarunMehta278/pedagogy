@@ -27,6 +27,7 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { FadeIn, Stagger, StaggerItem } from "@/components/motion/reveal";
 import { cn } from "@/lib/utils";
+import { useRoleGuard } from "@/hooks/use-role-guard";
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:5001/api";
@@ -105,6 +106,8 @@ function isUpcoming(event?: Event | null) {
 }
 
 export default function MyRegistrationsPage() {
+  useRoleGuard(["student"]);
+
   const router = useRouter();
 
   const [registrations, setRegistrations] = useState<
@@ -256,7 +259,7 @@ export default function MyRegistrationsPage() {
             {Array.from({ length: 3 }).map((_, index) => (
               <div
                 key={index}
-                className="flex flex-col gap-5 rounded-3xl border border-border bg-card p-6 sm:flex-row"
+                className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-6 sm:flex-row"
               >
                 <div className="flex-1 space-y-3">
                   <Skeleton className="h-4 w-20 rounded-full" />
@@ -401,7 +404,7 @@ function RegistrationCard({
     <>
       <article
         className={cn(
-          "overflow-hidden rounded-3xl border border-border bg-card shadow-sm transition-all duration-300 ease-out",
+          "overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-all duration-300 ease-out",
           !compact && "hover:-translate-y-1 hover:border-primary/30 hover:shadow-lg"
         )}
       >
@@ -477,7 +480,7 @@ function RegistrationCard({
               onClick={() => setQrOpen(true)}
               className="flex shrink-0 flex-col items-center justify-center gap-2.5 border-t border-border bg-brand-subtle/40 p-5 transition-colors hover:bg-brand-subtle/70 sm:w-44 sm:border-l sm:border-t-0"
             >
-              <div className="rounded-2xl bg-gradient-brand p-[3px] shadow-brand">
+              <div className="rounded-xl bg-primary p-[3px] shadow-sm">
                 <div className="rounded-[13px] bg-card p-2">
                   <img
                     src={registration.qr_code}
@@ -530,7 +533,7 @@ function QrCodeModal({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-sm rounded-3xl border border-border bg-card p-6 shadow-2xl sm:p-7"
+        className="w-full max-w-sm rounded-2xl border border-border bg-card p-6 shadow-2xl sm:p-7"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="text-center">
@@ -546,7 +549,7 @@ function QrCodeModal({
             Show this to the event volunteer for attendance verification.
           </p>
 
-          <div className="mx-auto mt-6 w-fit rounded-2xl bg-gradient-brand p-[3px] shadow-brand-lg">
+          <div className="mx-auto mt-6 w-fit rounded-xl bg-primary p-[3px] shadow-md">
             <div className="rounded-[13px] bg-card p-4">
               <img
                 src={registration.qr_code}

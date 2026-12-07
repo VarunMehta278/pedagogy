@@ -21,7 +21,12 @@ import {
  */
 const router = Router();
 
-router.use(authenticate, authorize("volunteer"));
+/*
+ * Students are the normal volunteers now; "volunteer" accounts are
+ * kept working for existing data. Either way the controllers only
+ * ever show events the caller is assigned to.
+ */
+router.use(authenticate, authorize("volunteer", "student"));
 
 router.get("/events", getMyVolunteerEvents);
 

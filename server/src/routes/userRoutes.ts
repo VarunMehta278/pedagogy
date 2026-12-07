@@ -3,6 +3,7 @@ import { Router } from "express";
 import {
   getMe,
   updateMe,
+  changePassword,
   getAdminUsers,
   updateUserRole,
 } from "../controllers/userController";
@@ -13,8 +14,15 @@ import {
   authenticate,
   authorize,
 } from "../middleware/authMiddleware";
+import { rateLimit } from "../middleware/rateLimitMiddleware";
 
 const router = Router();
+
+const passwordChangeLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  message: "Too many password change attempts. Please try again later.",
+});
 
 /*
  * Current user's profile
@@ -29,6 +37,17 @@ router.put(
   "/me",
   authenticate,
   updateMe
+);
+
+/*
+ * Rate-limited like login: it checks a password, so it must not
+ * become an unthrottled guessing oracle for a hijacked session.
+ */
+router.put(
+  "/me/password",
+  passwordChangeLimiter,
+  authenticate,
+  changePassword
 );
 
 /*

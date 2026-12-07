@@ -94,14 +94,17 @@ export const getEvaluationCriteria = async (
       });
     }
 
-    if (req.user.role === "judge") {
-      const denial = await denyUnlessJudgeAssigned(req, eventId);
+    /*
+     * Organisers (and admins) can always read criteria; anyone else
+     * — a judge account, or a faculty member judging a colleague's
+     * event — must be assigned as a judge on this event.
+     */
+    const manageDenial = denyUnlessCanManageEvent(req, event);
 
-      if (denial) return sendDenial(res, denial);
-    } else {
-      const denial = denyUnlessCanManageEvent(req, event);
+    if (manageDenial) {
+      const judgeDenial = await denyUnlessJudgeAssigned(req, eventId);
 
-      if (denial) return sendDenial(res, denial);
+      if (judgeDenial) return sendDenial(res, judgeDenial);
     }
 
     const { data, error } = await supabase

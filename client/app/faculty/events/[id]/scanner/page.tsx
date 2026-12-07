@@ -24,6 +24,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { LiveDot } from "@/components/ui/status-badge";
 import { cn } from "@/lib/utils";
 import { loginPathFor } from "@/lib/auth";
+import { useRoleGuard } from "@/hooks/use-role-guard";
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL ||
@@ -54,6 +55,8 @@ interface ScanHistoryEntry {
 }
 
 export default function QRScannerPage() {
+  useRoleGuard(["faculty", "admin"]);
+
   const router = useRouter();
 
   const params = useParams();
@@ -73,8 +76,6 @@ export default function QRScannerPage() {
   const [processing, setProcessing] =
     useState(false);
 
-  const [message, setMessage] =
-    useState("");
 
   const [error, setError] =
     useState("");
@@ -82,8 +83,6 @@ export default function QRScannerPage() {
   const [result, setResult] =
     useState<ScanResult | null>(null);
 
-  const [lastCode, setLastCode] =
-    useState("");
 
   /*
    * The scan callback is created once, when start() is called, so it
@@ -104,7 +103,6 @@ export default function QRScannerPage() {
 
   const rememberCode = (value: string) => {
     lastCodeRef.current = value;
-    setLastCode(value);
   };
 
 
@@ -116,7 +114,6 @@ export default function QRScannerPage() {
     try {
       setStarting(true);
       setError("");
-      setMessage("");
 
       const scanner = new Html5Qrcode(
         "qr-reader"
@@ -197,7 +194,6 @@ export default function QRScannerPage() {
     try {
       markProcessing(true);
       setError("");
-      setMessage("");
       setResult(null);
 
       const response = await fetch(
@@ -248,10 +244,6 @@ export default function QRScannerPage() {
         attendance: data.attendance,
       });
 
-      setMessage(
-        "Attendance marked successfully."
-      );
-
       setScanHistory((previous) => [
         {
           id: data.attendance?.id || `${Date.now()}`,
@@ -279,7 +271,6 @@ export default function QRScannerPage() {
 
   const scanAgain = async () => {
     setResult(null);
-    setMessage("");
     setError("");
     rememberCode("");
 
@@ -509,7 +500,7 @@ export default function QRScannerPage() {
                           className="h-20 w-20 rounded-full object-cover ring-4 ring-success/15"
                         />
                       ) : (
-                        <div className="flex h-20 w-20 items-center justify-center rounded-full bg-gradient-brand text-2xl font-semibold text-white ring-4 ring-success/15">
+                        <div className="flex h-20 w-20 items-center justify-center rounded-full bg-primary text-2xl font-semibold text-primary-foreground ring-4 ring-success/15">
                           {result.participant.name
                             .charAt(0)
                             .toUpperCase()}

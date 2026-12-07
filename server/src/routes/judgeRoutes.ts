@@ -22,7 +22,12 @@ import {
  */
 const router = Router();
 
-router.use(authenticate, authorize("judge"));
+/*
+ * Faculty can be assigned to judge other people's events, so they are
+ * admitted alongside judge accounts; access to a specific event still
+ * depends on being assigned to it.
+ */
+router.use(authenticate, authorize("judge", "faculty"));
 
 router.get("/events", getMyJudgeEvents);
 

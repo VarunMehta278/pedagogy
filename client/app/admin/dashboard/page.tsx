@@ -28,6 +28,8 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton, SkeletonText } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { FadeIn, Stagger, StaggerItem } from "@/components/motion/reveal";
+import { friendlyError } from "@/lib/errors";
+import { useRoleGuard } from "@/hooks/use-role-guard";
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL ||
@@ -155,6 +157,8 @@ function formatRelativeTime(dateString: string) {
 }
 
 export default function AdminDashboardPage() {
+  useRoleGuard(["admin"]);
+
   const router = useRouter();
 
   const [data, setData] =
@@ -217,9 +221,7 @@ export default function AdminDashboardPage() {
       );
 
       setError(
-        error instanceof Error
-          ? error.message
-          : "Something went wrong while loading the dashboard."
+        friendlyError(error, "Something went wrong while loading the dashboard.")
       );
     } finally {
       setLoading(false);
@@ -261,7 +263,7 @@ export default function AdminDashboardPage() {
         <AdminNavigation />
 
         <div className="mx-auto max-w-7xl px-4 sm:px-6 py-8 sm:py-10">
-          <div className="rounded-3xl border border-border bg-card p-8 md:p-10">
+          <div className="rounded-2xl border border-border bg-card p-8 md:p-10">
             <Skeleton className="h-3 w-32" />
             <Skeleton className="mt-4 h-9 w-72" />
             <SkeletonText lines={2} className="mt-4 max-w-xl" />
@@ -283,7 +285,7 @@ export default function AdminDashboardPage() {
             {Array.from({ length: 2 }).map((_, index) => (
               <div
                 key={index}
-                className="rounded-3xl border border-border bg-card p-6"
+                className="rounded-2xl border border-border bg-card p-6"
               >
                 <SkeletonText lines={5} />
               </div>
@@ -344,7 +346,7 @@ export default function AdminDashboardPage() {
         {/* Hero */}
 
         <FadeIn>
-          <section className="relative overflow-hidden rounded-3xl border border-border bg-card p-6 sm:p-8 md:p-10">
+          <section className="relative overflow-hidden rounded-2xl border border-border bg-card p-6 sm:p-8 md:p-10">
             <div className="bg-aurora pointer-events-none absolute inset-0" aria-hidden="true" />
 
             <div className="relative flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
@@ -450,7 +452,7 @@ export default function AdminDashboardPage() {
         <div className="mt-8 grid gap-6 xl:grid-cols-[1.15fr_0.85fr]">
           {/* Recent Events */}
 
-          <section className="rounded-3xl border border-border bg-card">
+          <section className="rounded-2xl border border-border bg-card">
             <div className="flex items-center justify-between border-b border-border px-6 py-5">
               <div>
                 <h2 className="text-lg font-semibold tracking-tight">
@@ -536,7 +538,7 @@ export default function AdminDashboardPage() {
 
           {/* Recent Registrations */}
 
-          <section className="rounded-3xl border border-border bg-card">
+          <section className="rounded-2xl border border-border bg-card">
             <div className="border-b border-border px-6 py-5">
               <h2 className="text-lg font-semibold tracking-tight">
                 Recent Registrations
@@ -773,7 +775,7 @@ function BreakdownCard({
   }[];
 }) {
   return (
-    <div className="rounded-3xl border border-border bg-card p-6">
+    <div className="rounded-2xl border border-border bg-card p-6">
       <div className="flex items-center gap-3">
         <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-subtle text-primary">
           <Icon className="h-4 w-4" aria-hidden="true" />
@@ -801,7 +803,7 @@ function BreakdownCard({
 
               <div className="h-2 overflow-hidden rounded-full bg-muted">
                 <div
-                  className="h-full rounded-full bg-gradient-brand transition-all duration-500"
+                  className="h-full rounded-full bg-primary transition-all duration-500"
                   style={{ width: `${percentage}%` }}
                 />
               </div>

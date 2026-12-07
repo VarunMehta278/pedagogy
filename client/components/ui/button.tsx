@@ -17,13 +17,13 @@ import { cn } from "@/lib/utils";
 const buttonVariants = cva(
   [
     "inline-flex items-center justify-center gap-2 whitespace-nowrap",
-    "rounded-xl font-semibold",
-    "transition-all duration-200 ease-out",
+    "rounded-lg font-semibold",
+    "transition-[background-color,border-color,color,box-shadow,transform] duration-150 ease-out",
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60",
     "focus-visible:ring-offset-2 focus-visible:ring-offset-background",
     "disabled:pointer-events-none disabled:opacity-50",
     "[&_svg]:pointer-events-none [&_svg]:shrink-0",
-    "active:translate-y-0",
+    "active:translate-y-0 active:scale-[0.98]",
   ].join(" "),
   {
     variants: {
@@ -34,17 +34,17 @@ const buttonVariants = cva(
          * button reading as a flat swatch.
          */
         default:
-          "bg-primary text-primary-foreground btn-lit hover:-translate-y-px",
+          "bg-primary text-primary-foreground btn-lit hover:bg-primary/92",
         brand:
-          "bg-gradient-brand text-white btn-lit-brand hover:-translate-y-px",
+          "bg-primary text-primary-foreground btn-lit-brand hover:bg-primary/92",
         secondary:
-          "bg-secondary text-secondary-foreground hover:bg-accent hover:-translate-y-px",
+          "bg-secondary text-secondary-foreground hover:bg-accent",
         outline:
-          "border border-border bg-card text-foreground shadow-xs hover:border-primary/40 hover:bg-accent/60 hover:-translate-y-px",
+          "border border-border bg-card text-foreground shadow-xs hover:border-foreground/20 hover:bg-accent/60",
         ghost:
           "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
         destructive:
-          "bg-destructive text-destructive-foreground shadow-sm hover:-translate-y-px hover:shadow-md",
+          "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",
         subtle:
           "bg-brand-subtle text-accent-foreground hover:bg-accent",
         link:
@@ -52,8 +52,8 @@ const buttonVariants = cva(
       },
       size: {
         sm: "h-9 px-3.5 text-[0.8125rem] [&_svg]:size-4",
-        md: "h-11 px-5 text-sm [&_svg]:size-4",
-        lg: "h-13 px-7 text-[0.9375rem] [&_svg]:size-5",
+        md: "h-10 px-4 text-sm [&_svg]:size-4",
+        lg: "h-12 px-6 text-[0.9375rem] [&_svg]:size-[18px]",
         icon: "h-10 w-10 [&_svg]:size-4",
         "icon-sm": "h-8 w-8 rounded-lg [&_svg]:size-3.5",
       },

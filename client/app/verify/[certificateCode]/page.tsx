@@ -11,6 +11,7 @@ import {
   Download,
   ShieldCheck,
   Trophy,
+  WifiOff,
   XCircle,
 } from "lucide-react";
 
@@ -18,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Spinner } from "@/components/ui/spinner";
 import { FadeIn } from "@/components/motion/reveal";
+import { friendlyError, isNetworkError } from "@/lib/errors";
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL ||
@@ -59,22 +61,30 @@ export default function CertificateVerificationPage() {
   const [error, setError] =
     useState("");
 
-  useEffect(() => {
-    if (!certificateCode) return;
+  /*
+   * "We couldn't check" and "this certificate is not genuine" are very
+   * different answers to give someone holding a certificate. Only a
+   * real answer from the API may say the second.
+   */
+  const [unreachable, setUnreachable] =
+    useState(false);
 
-    verifyCertificate();
-  }, [certificateCode]);
-
-  const verifyCertificate = async () => {
+  async function verifyCertificate() {
     try {
       setLoading(true);
       setError("");
+      setUnreachable(false);
 
       const response = await fetch(
         `${API_URL}/certificates/${encodeURIComponent(
           certificateCode
         )}`
       );
+
+      if (response.status >= 500) {
+        setUnreachable(true);
+        throw new Error("Verification is temporarily unavailable");
+      }
 
       const data = await response.json();
 
@@ -87,17 +97,25 @@ export default function CertificateVerificationPage() {
 
       setCertificate(data.certificate);
     } catch (err) {
-      console.error(err);
+      console.warn("Certificate verification failed:", err);
+
+      if (isNetworkError(err) || err instanceof SyntaxError) {
+        setUnreachable(true);
+      }
 
       setError(
-        err instanceof Error
-          ? err.message
-          : "Certificate could not be verified"
+        friendlyError(err, "Certificate could not be verified")
       );
     } finally {
       setLoading(false);
     }
-  };
+  }
+
+  useEffect(() => {
+    if (!certificateCode) return;
+
+    verifyCertificate();
+  }, [certificateCode]);
 
   const formatDate = (
     date?: string | null
@@ -170,9 +188,9 @@ export default function CertificateVerificationPage() {
     return (
       <main className="flex min-h-screen items-center justify-center bg-background px-6">
         <div className="text-center">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-brand shadow-brand">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
             <ShieldCheck
-              className="h-6.5 w-6.5 text-white"
+              className="h-6.5 w-6.5"
               aria-hidden="true"
             />
           </div>
@@ -192,11 +210,47 @@ export default function CertificateVerificationPage() {
     );
   }
 
+  if (unreachable) {
+    return (
+      <main className="min-h-screen bg-background px-6 py-10">
+        <div className="mx-auto flex min-h-[80vh] max-w-xl items-center justify-center">
+          <div className="w-full rounded-2xl border border-border bg-card p-8 text-center shadow-sm md:p-12">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-xl bg-warning/15">
+              <WifiOff className="h-7 w-7 text-warning" aria-hidden="true" />
+            </div>
+
+            <h1 className="mt-6 text-2xl font-semibold tracking-tight">
+              We couldn&rsquo;t check this certificate right now
+            </h1>
+
+            <p className="mx-auto mt-3 max-w-sm text-sm leading-6 text-muted-foreground">
+              This is a problem on our side or with your connection — it
+              says nothing about whether the certificate is genuine.
+            </p>
+
+            <div className="mt-6 rounded-lg border border-border bg-muted px-4 py-3 font-mono text-xs text-muted-foreground">
+              {certificateCode}
+            </div>
+
+            <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
+              <Button variant="brand" onClick={() => verifyCertificate()}>
+                Try again
+              </Button>
+              <Button variant="outline" asChild>
+                <Link href="/verify">Check another code</Link>
+              </Button>
+            </div>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
   if (error || !certificate) {
     return (
       <main className="min-h-screen bg-background px-6 py-10">
         <div className="mx-auto flex min-h-[80vh] max-w-xl items-center justify-center">
-          <div className="w-full rounded-3xl border border-destructive/25 bg-card p-8 text-center shadow-sm md:p-12">
+          <div className="w-full rounded-2xl border border-destructive/25 bg-card p-8 text-center shadow-sm md:p-12">
 
             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-destructive/10">
               <XCircle
@@ -210,7 +264,7 @@ export default function CertificateVerificationPage() {
             </p>
 
             <h1 className="mt-3 text-2xl font-bold tracking-tight text-destructive">
-              Certificate Not Verified
+              Certificate not verified
             </h1>
 
             <p className="mx-auto mt-3 max-w-sm text-sm leading-6 text-muted-foreground">
@@ -222,12 +276,17 @@ export default function CertificateVerificationPage() {
               {certificateCode}
             </div>
 
-            <Link href="/" className="mt-6 inline-block">
-              <Button variant="brand">
-                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                Back to Pedagogy
+            <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
+              <Button variant="brand" asChild>
+                <Link href="/verify">Check another code</Link>
               </Button>
-            </Link>
+              <Button variant="outline" asChild>
+                <Link href="/">
+                  <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                  Back to Pedagogy
+                </Link>
+              </Button>
+            </div>
 
           </div>
         </div>
@@ -243,9 +302,9 @@ export default function CertificateVerificationPage() {
 
         <FadeIn>
           <div className="mb-10 text-center">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-brand shadow-brand">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
               <ShieldCheck
-                className="h-6.5 w-6.5 text-white"
+                className="h-6.5 w-6.5"
                 aria-hidden="true"
               />
             </div>
@@ -266,7 +325,7 @@ export default function CertificateVerificationPage() {
 
           {/* Verification Card */}
 
-          <section className="overflow-hidden rounded-3xl border border-success/25 bg-card shadow-sm">
+          <section className="overflow-hidden rounded-2xl border border-success/25 bg-card shadow-sm">
 
             {/* Verified Banner */}
 
@@ -400,12 +459,12 @@ export default function CertificateVerificationPage() {
                   </Button>
                 </a>
 
-                <Link href="/">
-                  <Button variant="outline" size="lg" block>
+                <Button variant="outline" size="lg" block asChild>
+                  <Link href="/">
                     <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                     Pedagogy Home
-                  </Button>
-                </Link>
+                  </Link>
+                </Button>
               </div>
 
             </div>

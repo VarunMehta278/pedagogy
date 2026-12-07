@@ -1,6 +1,9 @@
+"use client";
+
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
+import { useSpotlight } from "@/components/motion/reveal";
 
 /*
  * `interactive` adds the hover lift. It is opt-in because a card
@@ -10,8 +13,12 @@ import { cn } from "@/lib/utils";
 export function Card({
   className,
   interactive = false,
+  children,
+  onMouseMove,
   ...props
 }: React.HTMLAttributes<HTMLDivElement> & { interactive?: boolean }) {
+  const track = useSpotlight();
+
   return (
     <div
       className={cn(
@@ -21,13 +28,29 @@ export function Card({
          * leaves fast and settles slowly, so the lift feels weighted
          * rather than linear.
          */
-        "shadow-sm transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+        "shadow-xs transition-[transform,box-shadow,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
         interactive &&
-          "hover:-translate-y-1 hover:border-primary/30 hover:shadow-lg",
+          "group/card relative isolate overflow-hidden hover:-translate-y-0.5 hover:border-foreground/15 hover:shadow-md",
         className
       )}
+      onMouseMove={
+        interactive
+          ? (event) => {
+              track(event);
+              onMouseMove?.(event);
+            }
+          : onMouseMove
+      }
       {...props}
-    />
+    >
+      {interactive && (
+        <div
+          aria-hidden="true"
+          className="spotlight pointer-events-none absolute inset-0 -z-10 opacity-0 transition-opacity duration-300 group-hover/card:opacity-100"
+        />
+      )}
+      {children}
+    </div>
   );
 }
 

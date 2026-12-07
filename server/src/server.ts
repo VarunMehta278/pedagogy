@@ -19,6 +19,10 @@ import analyticsRoutes from "./routes/analyticsRoutes";
 import judgeRoutes from "./routes/judgeRoutes";
 import volunteerRoutes from "./routes/volunteerRoutes";
 import teamRoutes from "./routes/teamRoutes";
+import {
+  requireTrustedOrigin,
+  securityHeaders,
+} from "./middleware/securityMiddleware";
 
 dotenv.config();
 
@@ -32,6 +36,10 @@ const PORT = process.env.PORT || 5000;
  * one bucket, letting a single attacker lock out everybody.
  */
 app.set("trust proxy", 1);
+
+// Do not advertise the framework in every response.
+app.disable("x-powered-by");
+app.use(securityHeaders);
 
 // Middleware
 
@@ -69,36 +77,44 @@ if (
   );
 }
 
+/*
+ * In development, accept the frontend on any local port and on
+ * 127.0.0.1 as well as localhost. Opening the app as
+ * http://127.0.0.1:3000, or on a second dev port, otherwise fails
+ * with "Failed to fetch" on every request.
+ */
+const LOCAL_DEV_ORIGIN = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i;
+
+const isAllowedOrigin = (origin: string) =>
+  allowedOrigins.has(normaliseOrigin(origin)) ||
+  (process.env.NODE_ENV !== "production" &&
+    LOCAL_DEV_ORIGIN.test(origin));
+
 app.use(
   cors({
     origin: (origin, callback) => {
-      // Allow requests without an Origin header
-      // such as server-to-server requests.
+      // Requests without an Origin header (server-to-server,
+      // curl) are allowed; they still need a valid cookie.
       if (!origin) {
         return callback(null, true);
       }
 
-      if (
-        allowedOrigins.has(normaliseOrigin(origin))
-      ) {
-        return callback(null, true);
-      }
-
       /*
-       * Rejecting with an Error made this throw, and with
-       * no error handler mounted Express answered with a
-       * 500 HTML page containing a full stack trace and
-       * absolute file paths. Signalling "not allowed"
-       * instead simply omits the CORS headers, which is
-       * what actually blocks the browser.
+       * Signalling "not allowed" (rather than passing an Error)
+       * simply omits the CORS headers, which is what actually
+       * blocks the browser, without a 500.
        */
-      return callback(null, false);
+      return callback(null, isAllowedOrigin(origin));
     },
     credentials: true,
   })
 );
 
-app.use(express.json());
+app.use(express.json({ limit: "100kb" }));
+
+// CSRF: refuse state-changing requests from other sites.
+app.use(requireTrustedOrigin(isAllowedOrigin));
+
 app.use(cookieParser());
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
@@ -140,7 +156,11 @@ app.get("/api/health", (req, res) => {
     message: "Pedagogy API is running 🚀",
   });
 });
-app.get("/api/test-db", async (req, res) => {
+/*
+ * Database connectivity probe — development only. In production it
+ * was a public, unauthenticated endpoint that returned a real user id.
+ */
+if (process.env.NODE_ENV !== "production") app.get("/api/test-db", async (req, res) => {
   try {
     const { data, error } = await supabase
       .from("users")
@@ -205,6 +225,26 @@ app.use(
 
     if (res.headersSent) {
       return;
+    }
+
+    /*
+     * Body-parser errors are the client's fault, not ours: a
+     * malformed JSON body is a 400 and an oversized one a 413.
+     */
+    const parserError = error as Error & { type?: string };
+
+    if (parserError.type === "entity.parse.failed") {
+      return res.status(400).json({
+        success: false,
+        message: "Request body is not valid JSON",
+      });
+    }
+
+    if (parserError.type === "entity.too.large") {
+      return res.status(413).json({
+        success: false,
+        message: "Request body is too large",
+      });
     }
 
     res.status(500).json({

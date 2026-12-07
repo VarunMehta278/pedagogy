@@ -27,6 +27,8 @@ import { Stagger, StaggerItem } from "@/components/motion/reveal";
 import { cn } from "@/lib/utils";
 
 import { loginPathFor } from "@/lib/auth";
+import { friendlyError } from "@/lib/errors";
+import { useRoleGuard } from "@/hooks/use-role-guard";
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL ||
@@ -197,6 +199,8 @@ function getStatusLabel(status: EventStatus) {
 }
 
 export default function FacultyEventsPage() {
+  useRoleGuard(["faculty", "admin"]);
+
   const router = useRouter();
 
   const [events, setEvents] = useState<Event[]>([]);
@@ -245,9 +249,7 @@ export default function FacultyEventsPage() {
       console.error("Faculty events error:", err);
 
       setError(
-        err instanceof Error
-          ? err.message
-          : "Unable to load events"
+        friendlyError(err, "Unable to load events")
       );
     } finally {
       setLoading(false);
@@ -351,12 +353,12 @@ export default function FacultyEventsPage() {
               </p>
             </div>
 
-            <Link href="/faculty/events/create" className="w-fit">
-              <Button variant="brand" size="lg">
+            <Button variant="brand" size="lg" asChild>
+              <Link href="/faculty/events/create" className="w-fit">
                 <Plus size={17} aria-hidden="true" />
                 Create event
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
         </div>
       </section>
@@ -535,12 +537,12 @@ export default function FacultyEventsPage() {
               }
               action={
                 events.length === 0 ? (
-                  <Link href="/faculty/events/create">
-                    <Button variant="brand">
+                  <Button variant="brand" asChild>
+                    <Link href="/faculty/events/create">
                       <CalendarPlus size={16} aria-hidden="true" />
                       Create your first event
-                    </Button>
-                  </Link>
+                    </Link>
+                  </Button>
                 ) : (
                   <Button variant="outline" onClick={clearFilters}>
                     Clear filters
@@ -780,31 +782,31 @@ function FacultyEventCard({
                 : "View only"}
             </p>
 
-            <Link href={`/events/${event.id}`}>
-              <Button variant="outline" block>
+            <Button variant="outline" block asChild>
+              <Link href={`/events/${event.id}`}>
                 View event
                 <ChevronRight size={16} aria-hidden="true" />
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
         ) : (
           <div className="mt-5 grid grid-cols-[1fr_auto] gap-2">
-            <Link href={`/faculty/events/${event.id}`}>
-              <Button variant="default" block>
+            <Button variant="default" block asChild>
+              <Link href={`/faculty/events/${event.id}`}>
                 Manage event
                 <ChevronRight size={16} aria-hidden="true" />
-              </Button>
-            </Link>
+              </Link>
+            </Button>
 
-            <Link
+            <Button variant="outline" size="icon" className="h-full w-11" asChild>
+              <Link
               href={`/faculty/events/${event.id}/scanner`}
               title="Scan QR attendance"
               aria-label="Scan QR attendance"
             >
-              <Button variant="outline" size="icon" className="h-full w-11">
                 <QrCode size={18} aria-hidden="true" />
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
         )}
 

@@ -6,87 +6,41 @@ import { isUniqueViolation } from "../utils/dbErrors";
 import { validateTeamConfig } from "../utils/teams";
 import { createNotification } from "../services/notificationService";
 import { getOrdinalPosition } from "../utils/ordinals";
+import { parseEventFields } from "../utils/eventFields";
+import { createNotifications } from "../services/notificationService";
 export const createEvent = async (
   req: AuthRequest,
   res: Response
 ) => {
   try {
-    const {
-      title,
-      description,
-      category,
-      event_date,
-      start_time,
-      end_time,
-      venue,
-      registration_deadline,
-      participant_limit,
-      participation_type,
-      min_team_size,
-      max_team_size,
-      rules,
-      image_url,
-    } = req.body;
-
-    // Validate required fields
-    if (!title || !category || !event_date || !venue) {
-      return res.status(400).json({
-        success: false,
-        message: "Title, category, event date and venue are required",
-      });
-    }
-
-    /*
-     * A deadline after the event, or a non-positive
-     * capacity, are contradictions the UI should not be
-     * able to send — but the API is what has to hold the
-     * line, since it is reachable directly.
-     */
-    if (
-      registration_deadline &&
-      new Date(registration_deadline) >
-        new Date(`${event_date}T23:59:59`)
-    ) {
-      return res.status(400).json({
-        success: false,
-        message:
-          "Registration deadline cannot be after the event date",
-      });
-    }
-
-    if (
-      participant_limit !== undefined &&
-      participant_limit !== null &&
-      participant_limit !== "" &&
-      (!Number.isInteger(Number(participant_limit)) ||
-        Number(participant_limit) < 1)
-    ) {
-      return res.status(400).json({
-        success: false,
-        message:
-          "Participant limit must be a positive whole number",
-      });
-    }
-
-    if (
-      start_time &&
-      end_time &&
-      start_time >= end_time
-    ) {
-      return res.status(400).json({
-        success: false,
-        message:
-          "End time must be later than start time",
-      });
-    }
-
-    // Make sure the user is authenticated
     if (!req.user) {
       return res.status(401).json({
         success: false,
         message: "Authentication required",
       });
     }
+
+    /*
+     * Every field is type-checked and length-capped here (see
+     * utils/eventFields.ts). The UI validates too, but the API is
+     * reachable directly, so this is the check that counts.
+     */
+    const parsed = parseEventFields(req.body);
+
+    if (!parsed.ok) {
+      return res.status(400).json({
+        success: false,
+        message: parsed.message,
+      });
+    }
+
+    const fields = parsed.fields;
+
+    const {
+      participation_type,
+      min_team_size,
+      max_team_size,
+    } = req.body;
 
     /*
      * Team settings. Omitting them keeps the event individual, which
@@ -122,17 +76,7 @@ export const createEvent = async (
     const { data: event, error } = await supabase
       .from("events")
       .insert({
-        title: title.trim(),
-        description: description || null,
-        category: category.trim(),
-        event_date,
-        start_time: start_time || null,
-        end_time: end_time || null,
-        venue: venue.trim(),
-        registration_deadline: registration_deadline || null,
-        participant_limit: participant_limit || null,
-        rules: rules || null,
-        image_url: image_url || null,
+        ...fields,
         status: "draft",
         organizer_id: req.user.userId,
         participation_type: resolvedParticipation,
@@ -165,6 +109,206 @@ export const createEvent = async (
     });
   }
 };
+/*
+ * UPDATE EVENT DETAILS
+ * PUT /api/events/:id
+ *
+ * Faculty may edit the events they organise; admins may edit any.
+ * Two rules protect people who have already registered:
+ *   - the participant limit cannot drop below the current count;
+ *   - team settings are locked once anyone has registered, because
+ *     existing teams were formed under the old rules.
+ * If the date, time or venue changes, every registrant is told.
+ */
+export const updateEvent = async (
+  req: AuthRequest,
+  res: Response
+) => {
+  try {
+    if (!req.user) {
+      return res.status(401).json({
+        success: false,
+        message: "Authentication required",
+      });
+    }
+
+    const rawId = req.params.id;
+    const eventId = Array.isArray(rawId) ? rawId[0] : rawId;
+
+    if (!eventId) {
+      return res.status(400).json({
+        success: false,
+        message: "Event ID is required",
+      });
+    }
+
+    const { data: existing, error: findError } = await supabase
+      .from("events")
+      .select(
+        "id, title, organizer_id, event_date, start_time, venue, participation_type, min_team_size, max_team_size"
+      )
+      .eq("id", eventId)
+      .maybeSingle();
+
+    if (findError) {
+      console.error("Update event lookup error:", findError);
+
+      return res.status(500).json({
+        success: false,
+        message: "Failed to update event",
+      });
+    }
+
+    if (!existing) {
+      return res.status(404).json({
+        success: false,
+        message: "Event not found",
+      });
+    }
+
+    if (
+      req.user.role !== "admin" &&
+      existing.organizer_id !== req.user.userId
+    ) {
+      return res.status(403).json({
+        success: false,
+        message: "You can only manage your own events",
+      });
+    }
+
+    const parsed = parseEventFields(req.body);
+
+    if (!parsed.ok) {
+      return res.status(400).json({
+        success: false,
+        message: parsed.message,
+      });
+    }
+
+    const fields = parsed.fields;
+
+    const { data: activeRegistrations, error: countError } = await supabase
+      .from("registrations")
+      .select("id, student_id")
+      .eq("event_id", eventId)
+      .neq("status", "cancelled");
+
+    if (countError) {
+      console.error("Update event count error:", countError);
+
+      return res.status(500).json({
+        success: false,
+        message: "Failed to update event",
+      });
+    }
+
+    const registrants = activeRegistrations || [];
+
+    if (
+      fields.participant_limit !== null &&
+      fields.participant_limit < registrants.length
+    ) {
+      return res.status(409).json({
+        success: false,
+        message: `${registrants.length} people have already registered, so the limit cannot be lower than that`,
+      });
+    }
+
+    /*
+     * Team settings: only applied when sent, and only while nobody
+     * has registered.
+     */
+    const teamUpdate: Record<string, unknown> = {};
+    const { participation_type, min_team_size, max_team_size } = req.body ?? {};
+
+    if (participation_type !== undefined) {
+      const nextType = participation_type === "team" ? "team" : "individual";
+      const nextMin = nextType === "team" ? Number(min_team_size ?? 1) : 1;
+      const nextMax =
+        nextType === "team" ? Number(max_team_size ?? nextMin) : 1;
+
+      const changed =
+        nextType !== existing.participation_type ||
+        nextMin !== existing.min_team_size ||
+        nextMax !== existing.max_team_size;
+
+      if (changed) {
+        if (registrants.length > 0) {
+          return res.status(409).json({
+            success: false,
+            message:
+              "Team settings can't be changed after people have registered",
+          });
+        }
+
+        const teamProblem = validateTeamConfig(nextType, nextMin, nextMax);
+
+        if (teamProblem) {
+          return res.status(400).json({
+            success: false,
+            message: teamProblem,
+          });
+        }
+
+        teamUpdate.participation_type = nextType;
+        teamUpdate.min_team_size = nextMin;
+        teamUpdate.max_team_size = nextMax;
+      }
+    }
+
+    const { data: event, error: updateError } = await supabase
+      .from("events")
+      .update({
+        ...fields,
+        ...teamUpdate,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", eventId)
+      .select("*")
+      .single();
+
+    if (updateError || !event) {
+      console.error("Update event error:", updateError);
+
+      return res.status(500).json({
+        success: false,
+        message: "Failed to update event",
+      });
+    }
+
+    const scheduleChanged =
+      existing.event_date !== fields.event_date ||
+      (existing.start_time || null)?.slice(0, 5) !==
+        (fields.start_time || null)?.slice(0, 5) ||
+      existing.venue !== fields.venue;
+
+    if (scheduleChanged && registrants.length > 0) {
+      await createNotifications(
+        registrants.map((registration) => ({
+          userId: registration.student_id,
+          title: "Event details updated",
+          message: `${fields.title} has a new date, time or venue. Check the event page for the latest details.`,
+          type: "announcement" as const,
+          eventId,
+        }))
+      );
+    }
+
+    return res.json({
+      success: true,
+      message: "Event updated",
+      event,
+    });
+  } catch (error) {
+    console.error("Update event error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to update event",
+    });
+  }
+};
+
 export const getEvents = async (
   req: Request,
   res: Response

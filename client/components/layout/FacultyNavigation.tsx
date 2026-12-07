@@ -1,17 +1,21 @@
 "use client";
 
 import {
+  Gavel,
+  UserRound,
   CalendarDays,
   CalendarPlus,
   LayoutDashboard,
   LogOut,
-  ShieldCheck,
+  GraduationCap,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { cn } from "@/lib/utils";
+import { NavActivePill } from "@/components/layout/nav-active-pill";
+import { useHasAssignments } from "@/hooks/use-assignments";
 import { clearSession } from "@/lib/auth";
 
 const API_URL =
@@ -38,6 +42,12 @@ const navigation = [
 
 export default function FacultyNavigation() {
   const pathname = usePathname();
+
+  // Faculty can be assigned to judge colleagues' events.
+  const isJudge = useHasAssignments("judge");
+  const items = isJudge
+    ? [...navigation, { label: "Judging", href: "/judge/dashboard", icon: Gavel }]
+    : navigation;
   const router = useRouter();
 
   const handleLogout = async () => {
@@ -88,8 +98,8 @@ export default function FacultyNavigation() {
             href="/faculty/dashboard"
             className="flex shrink-0 items-center gap-2.5"
           >
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-brand text-white shadow-brand">
-              <ShieldCheck size={18} aria-hidden="true" />
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+              <GraduationCap size={17} aria-hidden="true" />
             </div>
 
             <div className="hidden sm:block">
@@ -106,7 +116,7 @@ export default function FacultyNavigation() {
           {/* DESKTOP NAV */}
 
           <nav className="hidden items-center gap-1 md:flex">
-            {navigation.map((item) => {
+            {items.map((item) => {
               const Icon = item.icon;
               const active = isActive(item.href);
 
@@ -116,14 +126,17 @@ export default function FacultyNavigation() {
                   href={item.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-medium transition-colors duration-200",
+                    "relative inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-medium transition-colors duration-200",
                     active
-                      ? "bg-primary text-primary-foreground shadow-sm"
+                      ? "text-primary-foreground"
                       : "text-muted-foreground hover:bg-accent hover:text-foreground"
                   )}
                 >
-                  <Icon size={16} aria-hidden="true" />
-                  {item.label}
+                  {active && (
+                    <NavActivePill className="rounded-lg bg-primary shadow-xs" />
+                  )}
+                  <Icon size={16} aria-hidden="true" className="relative" />
+                  <span className="relative">{item.label}</span>
                 </Link>
               );
             })}
@@ -133,6 +146,19 @@ export default function FacultyNavigation() {
 
           <div className="flex shrink-0 items-center gap-2">
             <ThemeToggle />
+
+            <Link
+              href="/profile"
+              aria-label="Your profile"
+              title="Your profile"
+              aria-current={pathname === "/profile" ? "page" : undefined}
+              className={cn(
+                "inline-flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground",
+                pathname === "/profile" && "bg-accent text-foreground"
+              )}
+            >
+              <UserRound size={17} aria-hidden="true" />
+            </Link>
 
             <button
               type="button"
@@ -149,7 +175,7 @@ export default function FacultyNavigation() {
         {/* MOBILE NAV */}
 
         <nav className="flex gap-1.5 overflow-x-auto pb-3 md:hidden" aria-label="Faculty navigation">
-          {navigation.map((item) => {
+          {items.map((item) => {
             const Icon = item.icon;
             const active = isActive(item.href);
 

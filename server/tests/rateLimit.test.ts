@@ -180,3 +180,30 @@ test("falls back to the socket address when req.ip is absent", () => {
 
   assert.equal(passed, true);
 });
+
+test("keyBy separates buckets on the same IP (shared college Wi-Fi)", () => {
+  const limiter = rateLimit({
+    windowMs: 60_000,
+    max: 2,
+    keyBy: (req: any) => req.body?.email ?? "",
+  });
+
+  const call = (email: string) => {
+    let passed = false;
+    let status = 200;
+    const req: any = { ip: "10.9.9.9", path: "/shared-wifi", socket: {}, body: { email } };
+    const res: any = {
+      setHeader() {},
+      status(code: number) { status = code; return res; },
+      json() { return res; },
+    };
+    limiter(req, res, () => { passed = true; });
+    return { passed, status };
+  };
+
+  call("a@college.edu");
+  call("a@college.edu");
+  assert.equal(call("a@college.edu").status, 429);
+  // A different student on the same network is unaffected.
+  assert.equal(call("b@college.edu").passed, true);
+});

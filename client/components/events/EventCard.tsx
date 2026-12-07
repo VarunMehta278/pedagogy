@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { CalendarDays, MapPin, Ticket, Users } from "lucide-react";
+import { ArrowRight, CalendarDays, MapPin, Ticket, Users } from "lucide-react";
 
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -30,7 +30,7 @@ export default function EventCard({
   const hasImage = Boolean(image) && !imageFailed;
 
   return (
-    <Card interactive className="group flex h-full flex-col overflow-hidden p-0">
+    <Card interactive className="flex h-full flex-col p-0">
       <div className="relative h-48 shrink-0 overflow-hidden bg-muted">
         {hasImage ? (
           <>
@@ -38,7 +38,7 @@ export default function EventCard({
               src={image}
               alt={title}
               onError={() => setImageFailed(true)}
-              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+              className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover/card:scale-110"
             />
 
             {/* Gradient scrim so the category chip stays legible over any photo. */}
@@ -51,15 +51,15 @@ export default function EventCard({
           </div>
         )}
 
-        <div className="absolute left-4 top-4 rounded-full bg-background/90 px-3 py-1 text-xs font-medium text-foreground shadow-xs backdrop-blur">
+        <div className="glass absolute left-4 top-4 rounded-full border border-white/20 px-3 py-1 text-xs font-medium text-foreground shadow-xs">
           {category}
         </div>
       </div>
 
       <div className="flex flex-1 flex-col p-5">
-        <h3 className="text-lg font-semibold leading-tight">{title}</h3>
+        <h3 className="text-lg font-semibold leading-tight transition-colors duration-300 group-hover/card:text-primary">{title}</h3>
 
-        <div className="mt-4 space-y-3 text-sm text-muted-foreground">
+        <div className="mb-5 mt-4 space-y-3 text-sm text-muted-foreground">
           <div className="flex items-center gap-2">
             <CalendarDays className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
             <span>{date}</span>
@@ -76,11 +76,15 @@ export default function EventCard({
           </div>
         </div>
 
-        <Link href={`/events/${id}`} className="mt-5 block">
-          <Button variant="brand" block>
+        <Button variant="brand" block asChild>
+          <Link href={`/events/${id}`} className="group/btn mt-auto">
             View Event
-          </Button>
-        </Link>
+            <ArrowRight
+              className="h-4 w-4 transition-transform duration-300 group-hover/btn:translate-x-1"
+              aria-hidden="true"
+            />
+          </Link>
+        </Button>
       </div>
     </Card>
   );

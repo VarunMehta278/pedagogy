@@ -23,6 +23,12 @@ type RateLimitOptions = {
   windowMs: number;
   max: number;
   message?: string;
+  /*
+   * Extra key material on top of IP + route. Login uses the email,
+   * so one person mistyping their password can't lock out everyone
+   * else on the same college Wi-Fi (which all shares one public IP).
+   */
+  keyBy?: (req: Request) => string;
 };
 
 const buckets = new Map<string, Hit>();
@@ -52,6 +58,7 @@ export const rateLimit = ({
   windowMs,
   max,
   message = "Too many attempts. Please try again later.",
+  keyBy,
 }: RateLimitOptions) => {
   return (
     req: Request,
@@ -67,7 +74,8 @@ export const rateLimit = ({
       req.socket?.remoteAddress ||
       "unknown";
 
-    const key = `${ip}:${req.path}`;
+    const extra = keyBy ? keyBy(req) : "";
+    const key = `${ip}:${req.path}${extra ? `:${extra}` : ""}`;
 
     const now = Date.now();
     const existing = buckets.get(key);

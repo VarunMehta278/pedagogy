@@ -3,6 +3,9 @@ import { Response } from "express";
 import { supabase } from "../config/supabase";
 import { AuthRequest } from "../middleware/authMiddleware";
 import { createNotification } from "../services/notificationService";
+import bcrypt from "bcryptjs";
+import { checkHttpUrl, checkIntInRange, checkText } from "../utils/validate";
+import { getPasswordProblem } from "../utils/password";
 
 /*
  * GET CURRENT USER
@@ -89,63 +92,41 @@ export const updateMe = async (
       department,
       year,
       profile_image,
-    } = req.body;
+    } = req.body ?? {};
 
-    if (
-      name !== undefined &&
-      (!name ||
-        typeof name !== "string" ||
-        !name.trim())
-    ) {
+    const nameCheck = checkText(name, "Name", { max: 100 });
+    if (!nameCheck.ok || (name !== undefined && !nameCheck.value)) {
       return res.status(400).json({
         success: false,
-        message: "Name is required",
+        message: nameCheck.ok ? "Name is required" : nameCheck.message,
       });
     }
 
-    if (year !== undefined && year !== null) {
-      const numericYear = Number(year);
-
-      if (
-        !Number.isInteger(numericYear) ||
-        numericYear < 1 ||
-        numericYear > 4
-      ) {
-        return res.status(400).json({
-          success: false,
-          message:
-            "Academic year must be between 1 and 4",
-        });
-      }
+    const departmentCheck = checkText(department, "Department", { max: 100 });
+    if (!departmentCheck.ok) {
+      return res.status(400).json({ success: false, message: departmentCheck.message });
     }
 
-    const updateData: Record<
-      string,
-      unknown
-    > = {};
-
-    if (name !== undefined) {
-      updateData.name = name.trim();
+    const yearCheck = checkIntInRange(year, "Academic year", { min: 1, max: 4 });
+    if (!yearCheck.ok) {
+      return res.status(400).json({ success: false, message: yearCheck.message });
     }
 
-    if (department !== undefined) {
-      updateData.department =
-        department === null
-          ? null
-          : String(department).trim() || null;
+    /*
+     * Rendered as an <img src> across the app, so only real
+     * http(s) links are stored.
+     */
+    const imageCheck = checkHttpUrl(profile_image, "Profile image");
+    if (!imageCheck.ok) {
+      return res.status(400).json({ success: false, message: imageCheck.message });
     }
 
-    if (year !== undefined) {
-      updateData.year =
-        year === null
-          ? null
-          : Number(year);
-    }
+    const updateData: Record<string, unknown> = {};
 
-    if (profile_image !== undefined) {
-      updateData.profile_image =
-        profile_image || null;
-    }
+    if (nameCheck.value !== undefined) updateData.name = nameCheck.value;
+    if (departmentCheck.value !== undefined) updateData.department = departmentCheck.value;
+    if (yearCheck.value !== undefined) updateData.year = yearCheck.value;
+    if (imageCheck.value !== undefined) updateData.profile_image = imageCheck.value;
 
     updateData.updated_at = new Date().toISOString();
 
@@ -462,6 +443,113 @@ export const updateUserRole = async (
     return res.status(500).json({
       success: false,
       message: "Internal server error",
+    });
+  }
+};
+
+/*
+ * CHANGE PASSWORD
+ * PUT /api/users/me/password
+ *
+ * Requires the current password, so a session left open on a lab
+ * computer cannot be used to take the account over.
+ */
+export const changePassword = async (
+  req: AuthRequest,
+  res: Response
+) => {
+  try {
+    if (!req.user) {
+      return res.status(401).json({
+        success: false,
+        message: "Authentication required",
+      });
+    }
+
+    const { current_password, new_password } = req.body ?? {};
+
+    if (
+      typeof current_password !== "string" ||
+      typeof new_password !== "string" ||
+      !current_password ||
+      !new_password
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Current and new password are required",
+      });
+    }
+
+    if (new_password.length > 64) {
+      return res.status(400).json({
+        success: false,
+        message: "Password must be 64 characters or fewer",
+      });
+    }
+
+    const problem = getPasswordProblem(new_password);
+
+    if (problem) {
+      return res.status(400).json({ success: false, message: problem });
+    }
+
+    if (new_password === current_password) {
+      return res.status(400).json({
+        success: false,
+        message: "New password must be different from the current one",
+      });
+    }
+
+    const { data: account, error: lookupError } = await supabase
+      .from("users")
+      .select("id, password")
+      .eq("id", req.user.userId)
+      .maybeSingle();
+
+    if (lookupError || !account) {
+      console.error("Change password lookup error:", lookupError);
+
+      return res.status(lookupError ? 500 : 404).json({
+        success: false,
+        message: lookupError ? "Failed to change password" : "User not found",
+      });
+    }
+
+    const matches = await bcrypt.compare(current_password, account.password);
+
+    if (!matches) {
+      return res.status(400).json({
+        success: false,
+        message: "Current password is incorrect",
+      });
+    }
+
+    const hashed = await bcrypt.hash(new_password, 12);
+
+    const { error: updateError } = await supabase
+      .from("users")
+      .update({ password: hashed, updated_at: new Date().toISOString() })
+      .eq("id", req.user.userId);
+
+    if (updateError) {
+      console.error("Change password error:", updateError);
+
+      return res.status(500).json({
+        success: false,
+        message: "Failed to change password",
+      });
+    }
+
+    return res.json({
+      success: true,
+      message: "Password changed",
+    });
+  } catch (error) {
+    console.error("Change password error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to change password",
     });
   }
 };

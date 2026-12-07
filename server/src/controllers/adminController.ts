@@ -2,6 +2,10 @@ import { Response } from "express";
 
 import { supabase } from "../config/supabase";
 import { AuthRequest } from "../middleware/authMiddleware";
+import bcrypt from "bcryptjs";
+import { checkEmail, checkText } from "../utils/validate";
+import { isUniqueViolation } from "../utils/dbErrors";
+import { generateTemporaryPassword } from "../utils/tempPassword";
 
 export const getAdminDashboard = async (
   req: AuthRequest,
@@ -254,6 +258,101 @@ export const getAdminDashboard = async (
       success: false,
       message:
         "Failed to load admin dashboard",
+    });
+  }
+};
+/*
+ * CREATE A STAFF ACCOUNT
+ * POST /api/admin/users
+ *
+ * Faculty, admins and outside judges used to have to sign up through
+ * the student form (department + academic year) and then be promoted.
+ * Admins now create them directly. The server generates a temporary
+ * password and returns it ONCE so the admin can pass it on; the new
+ * user changes it from their profile.
+ *
+ * Students are not created here (they sign up themselves), and
+ * volunteers are students assigned per event, so neither is offered.
+ */
+const STAFF_ROLES = ["faculty", "admin", "judge"] as const;
+
+export const createStaffUser = async (
+  req: AuthRequest,
+  res: Response
+) => {
+  try {
+    const nameCheck = checkText(req.body?.name, "Name", { required: true, max: 100 });
+    if (!nameCheck.ok) {
+      return res.status(400).json({ success: false, message: nameCheck.message });
+    }
+
+    const emailCheck = checkEmail(req.body?.email);
+    if (!emailCheck.ok) {
+      return res.status(400).json({ success: false, message: emailCheck.message });
+    }
+
+    const role =
+      typeof req.body?.role === "string" ? req.body.role.trim().toLowerCase() : "";
+
+    if (!(STAFF_ROLES as readonly string[]).includes(role)) {
+      return res.status(400).json({
+        success: false,
+        message: "Role must be faculty, admin or judge",
+      });
+    }
+
+    // Only faculty belong to a department; admins and judges don't.
+    const departmentCheck = checkText(req.body?.department, "Department", { max: 100 });
+    if (!departmentCheck.ok) {
+      return res.status(400).json({ success: false, message: departmentCheck.message });
+    }
+
+    const department = role === "faculty" ? departmentCheck.value ?? null : null;
+
+    const temporaryPassword = generateTemporaryPassword();
+    const hashed = await bcrypt.hash(temporaryPassword, 12);
+
+    const { data: user, error } = await supabase
+      .from("users")
+      .insert({
+        name: nameCheck.value as string,
+        email: emailCheck.value,
+        password: hashed,
+        role,
+        department,
+        year: null,
+      })
+      .select("id, name, email, role, department, year, profile_image, created_at")
+      .single();
+
+    if (error && isUniqueViolation(error)) {
+      return res.status(409).json({
+        success: false,
+        message: "An account with this email already exists",
+      });
+    }
+
+    if (error || !user) {
+      console.error("Create staff user error:", error);
+
+      return res.status(500).json({
+        success: false,
+        message: "Failed to create the account",
+      });
+    }
+
+    return res.status(201).json({
+      success: true,
+      message: "Account created",
+      user,
+      temporary_password: temporaryPassword,
+    });
+  } catch (error) {
+    console.error("Create staff user error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to create the account",
     });
   }
 };

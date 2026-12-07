@@ -15,6 +15,11 @@ import { Label, Input, Select } from "@/components/ui/input";
 import { Skeleton, SkeletonText } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/lib/toast";
+import { roleLabel } from "@/lib/auth";
+import RoleNavigation from "@/components/layout/RoleNavigation";
+import { ChangePasswordCard } from "@/components/account/ChangePasswordCard";
+import { friendlyError } from "@/lib/errors";
+import { useRoleGuard } from "@/hooks/use-role-guard";
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL ||
@@ -32,6 +37,8 @@ interface UserData {
 }
 
 export default function ProfilePage() {
+  useRoleGuard(["student", "faculty", "admin", "judge", "volunteer"]);
+
   const [user, setUser] = useState<UserData | null>(null);
 
   const [name, setName] = useState("");
@@ -85,9 +92,7 @@ export default function ProfilePage() {
         console.error("Profile loading error:", error);
 
         setError(
-          error instanceof Error
-            ? error.message
-            : "Unable to load profile"
+          friendlyError(error, "Unable to load profile")
         );
       } finally {
         setLoading(false);
@@ -152,9 +157,7 @@ export default function ProfilePage() {
       console.error("Profile update error:", error);
 
       toast.error(
-        error instanceof Error
-          ? error.message
-          : "Unable to update profile"
+        friendlyError(error, "Unable to update profile")
       );
     } finally {
       setSaving(false);
@@ -219,13 +222,13 @@ export default function ProfilePage() {
 
   return (
     <main className="min-h-screen bg-background">
-      <ProfileTopBar />
+      {user ? <RoleNavigation role={user.role} /> : <ProfileTopBar />}
 
       {/* Content */}
       <div className="mx-auto max-w-3xl px-4 sm:px-6 py-8 sm:py-10">
         <div className="mb-8">
           <p className="text-xs font-semibold uppercase tracking-[0.15em] text-primary">
-            Student Profile
+            {user ? `${roleLabel(user.role)} profile` : "Profile"}
           </p>
 
           <h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">
@@ -241,7 +244,7 @@ export default function ProfilePage() {
         <div className="rounded-2xl border border-border bg-card p-6 shadow-sm md:p-8">
           {/* Avatar */}
           <div className="mb-8 flex items-center gap-5">
-            <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-brand text-2xl font-bold text-white shadow-brand">
+            <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary text-2xl font-bold text-primary-foreground">
               {profileImage ? (
                 <img
                   src={profileImage}
@@ -306,7 +309,14 @@ export default function ProfilePage() {
               </p>
             </div>
 
+            {/*
+              Department applies to students and faculty; a student
+              "Year" only to students. Values already on record are kept
+              (a student who is assigned events stays a student), they
+              just aren't asked of roles they don't apply to.
+            */}
             {/* Department */}
+            {(user?.role === "student" || user?.role === "faculty") && (
             <div>
               <Label htmlFor="department">Department</Label>
 
@@ -327,7 +337,10 @@ export default function ProfilePage() {
               </Select>
             </div>
 
+            )}
+
             {/* Year */}
+            {user?.role === "student" && (
             <div>
               <Label htmlFor="year">Year</Label>
 
@@ -345,6 +358,8 @@ export default function ProfilePage() {
                 <option value="4">4th Year</option>
               </Select>
             </div>
+
+            )}
 
             {/* Profile image */}
             <div className="sm:col-span-2">
@@ -380,6 +395,8 @@ export default function ProfilePage() {
             </div>
           </form>
         </div>
+
+        <ChangePasswordCard className="mt-6" />
       </div>
     </main>
   );
@@ -397,7 +414,7 @@ function ProfileTopBar() {
           href="/"
           className="flex items-center gap-2.5"
         >
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-brand text-white shadow-brand">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
             <ShieldCheck size={17} aria-hidden="true" />
           </div>
 

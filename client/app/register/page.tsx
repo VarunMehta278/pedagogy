@@ -30,6 +30,8 @@ import {
 import { Alert } from "@/components/ui/alert";
 import { cn } from "@/lib/utils";
 import { FadeIn } from "@/components/motion/reveal";
+import { AuthDecor, AuthPassCard } from "@/components/auth/auth-showcase";
+import { friendlyError } from "@/lib/errors";
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL ||
@@ -159,9 +161,7 @@ export default function RegisterPage() {
       );
     } catch (error) {
       setError(
-        error instanceof Error
-          ? error.message
-          : "Unable to create account"
+        friendlyError(error, "Unable to create account")
       );
     } finally {
       setLoading(false);
@@ -209,8 +209,8 @@ export default function RegisterPage() {
                 href="/"
                 className="inline-flex items-center gap-2.5"
               >
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-brand text-sm font-bold text-white shadow-brand">
-                  P
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+                  <GraduationCap className="h-4 w-4" aria-hidden="true" />
                 </div>
                 <span className="text-lg font-bold tracking-tight text-foreground">
                   Pedagogy
@@ -536,9 +536,8 @@ export default function RegisterPage() {
         </div>
 
         {/* Branded side */}
-        <div className="relative hidden overflow-hidden bg-gradient-brand lg:flex lg:flex-col lg:justify-between lg:p-12">
-          <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full border border-white/10" />
-          <div className="absolute -bottom-32 -left-20 h-80 w-80 rounded-full border border-white/10" />
+        <div className="relative hidden overflow-hidden bg-brand-panel lg:flex lg:flex-col lg:justify-between lg:p-12">
+          <AuthDecor />
 
           <div className="relative z-10 flex items-center gap-2 text-sm font-medium text-white/80">
             <GraduationCap className="h-4 w-4" aria-hidden="true" />
@@ -557,8 +556,11 @@ export default function RegisterPage() {
             </p>
           </div>
 
+          <AuthPassCard title="Code Sprint 2026" />
+
           <p className="relative z-10 text-xs text-white/60">
-            Free for every student and faculty member on campus.
+            Sign-up creates a student account. Faculty, judge and volunteer
+            access is granted by your institution’s admin.
           </p>
         </div>
 

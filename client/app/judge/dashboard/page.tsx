@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 
 import { fetchCurrentUser, guardRole, type AuthUser } from "@/lib/auth";
-import JudgeNavigation from "@/components/layout/JudgeNavigation";
+import RoleNavigation from "@/components/layout/RoleNavigation";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { StatCard } from "@/components/ui/stat-card";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -123,7 +123,7 @@ export default function JudgeDashboardPage() {
 
       if (cancelled) return;
 
-      const redirect = guardRole(currentUser, ["judge"], pathname);
+      const redirect = guardRole(currentUser, ["judge", "faculty"], pathname);
 
       if (redirect) {
         router.replace(redirect);
@@ -140,7 +140,7 @@ export default function JudgeDashboardPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const loadEvents = async () => {
+  async function loadEvents() {
     try {
       setLoading(true);
       setError("");
@@ -164,7 +164,7 @@ export default function JudgeDashboardPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }
 
   const firstName = user?.name?.split(" ")[0] || "there";
 
@@ -196,10 +196,10 @@ export default function JudgeDashboardPage() {
   if (loading) {
     return (
       <main className="min-h-screen bg-background">
-        <JudgeNavigation />
+        <RoleNavigation role={user?.role} />
 
         <div className="mx-auto max-w-7xl px-4 sm:px-6 py-8 sm:py-10">
-          <div className="rounded-3xl border border-border bg-card p-8 md:p-10">
+          <div className="rounded-2xl border border-border bg-card p-8 md:p-10">
             <Skeleton className="h-3 w-32" />
             <Skeleton className="mt-4 h-9 w-64" />
             <SkeletonText lines={2} className="mt-4 max-w-xl" />
@@ -216,7 +216,7 @@ export default function JudgeDashboardPage() {
 
           <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {Array.from({ length: 3 }).map((_, index) => (
-              <div key={index} className="rounded-3xl border border-border bg-card p-5">
+              <div key={index} className="rounded-2xl border border-border bg-card p-5">
                 <SkeletonText lines={4} />
                 <Skeleton className="mt-4 h-2 w-full rounded-full" />
               </div>
@@ -233,18 +233,18 @@ export default function JudgeDashboardPage() {
 
   return (
     <main className="min-h-screen bg-background">
-      <JudgeNavigation />
+      <RoleNavigation role={user?.role} />
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6 py-8 sm:py-10">
         {/* Welcome */}
 
         <FadeIn>
-          <section className="relative overflow-hidden rounded-3xl border border-border bg-card p-6 sm:p-8 md:p-10">
+          <section className="relative overflow-hidden rounded-2xl border border-border bg-card p-6 sm:p-8 md:p-10">
             <div className="bg-aurora pointer-events-none absolute inset-0" aria-hidden="true" />
 
             <div className="relative">
               <p className="text-xs font-semibold uppercase tracking-[0.15em] text-primary">
-                Judge Dashboard
+                Judging
               </p>
 
               <h1 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl md:text-4xl">
@@ -361,7 +361,7 @@ export default function JudgeDashboardPage() {
                   <StaggerItem key={event.id}>
                     <Link
                       href={`/judge/events/${event.id}`}
-                      className="group block h-full rounded-3xl border border-border bg-card p-5 shadow-sm transition-all duration-300 ease-out hover:-translate-y-1 hover:border-primary/30 hover:shadow-lg"
+                      className="group block h-full rounded-2xl border border-border bg-card p-5 shadow-sm transition-all duration-300 ease-out hover:-translate-y-1 hover:border-primary/30 hover:shadow-lg"
                     >
                       <div className="flex items-start justify-between gap-3">
                         <span className="rounded-full bg-brand-subtle px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-accent-foreground">

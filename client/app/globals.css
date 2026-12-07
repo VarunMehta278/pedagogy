@@ -154,7 +154,7 @@
   --chart-4: oklch(0.62 0.15 235);
   --chart-5: oklch(0.68 0.14 190);
 
-  --radius: 0.75rem;
+  --radius: 0.625rem;
 
   --sidebar: oklch(0.985 0.005 280);
   --sidebar-foreground: oklch(0.19 0.02 280);
@@ -355,12 +355,12 @@
     background-image:
       radial-gradient(
         60rem 30rem at 15% -10%,
-        oklch(from var(--brand) l c h / 0.16),
+        oklch(from var(--brand) l c h / 0.10),
         transparent 60%
       ),
       radial-gradient(
         50rem 26rem at 90% 0%,
-        oklch(from var(--violet) l c h / 0.14),
+        oklch(from var(--violet) l c h / 0.08),
         transparent 60%
       );
   }
@@ -422,6 +422,216 @@
 @keyframes shimmer {
   0%   { background-position: 200% 0; }
   100% { background-position: -200% 0; }
+}
+
+
+/* ------------------------------------------------------------------
+ * Motion & surface utilities (v2)
+ *
+ * Everything here is either decorative (aurora, beams, shine) or a
+ * hover response. All of it is switched off by the reduced-motion
+ * block at the bottom of the file.
+ * ------------------------------------------------------------------ */
+
+@property --beam-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@layer utilities {
+  /* Animated gradient text — the brand phrase slowly pans. */
+  .text-gradient-animated {
+    background-image: linear-gradient(
+      100deg,
+      var(--brand) 0%,
+      var(--violet) 30%,
+      var(--chart-3) 50%,
+      var(--violet) 70%,
+      var(--brand) 100%
+    );
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: gradient-pan 6s linear infinite;
+  }
+
+  /* Glass surface for floating chips and sticky chrome. */
+  .glass {
+    background-color: oklch(from var(--card) l c h / 0.72);
+    backdrop-filter: blur(14px) saturate(1.4);
+    -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  }
+
+  /* Cursor-following glow. Set --mx / --my (px) from JS; the glow is
+   * invisible until the parent is hovered. */
+  .spotlight {
+    background: radial-gradient(
+      22rem circle at var(--mx, 50%) var(--my, 50%),
+      oklch(from var(--brand) l c h / 0.06),
+      transparent 60%
+    );
+  }
+
+  .dark .spotlight {
+    background: radial-gradient(
+      22rem circle at var(--mx, 50%) var(--my, 50%),
+      oklch(from var(--brand) l c h / 0.09),
+      transparent 60%
+    );
+  }
+
+  /* A light sweep across filled buttons on hover. */
+  .btn-shine {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .btn-shine::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(
+      110deg,
+      transparent 30%,
+      oklch(1 0 0 / 0.28) 50%,
+      transparent 70%
+    );
+    transform: translateX(-120%);
+    transition: transform 0.7s var(--ease-out-quint);
+    pointer-events: none;
+  }
+
+  .btn-shine:hover::after {
+    transform: translateX(120%);
+  }
+
+  /* A conic beam that travels around a rounded border. Put it on a
+   * wrapper with padding = border width; the child gets the bg. */
+  .border-beam {
+    background: conic-gradient(
+      from var(--beam-angle),
+      transparent 0%,
+      var(--brand) 10%,
+      var(--violet) 20%,
+      transparent 32%,
+      transparent 100%
+    );
+    animation: beam-spin 5s linear infinite;
+  }
+
+  /* The deep, quiet surface used for the auth side panel and the
+   * closing call-to-action. A solid ink with one soft highlight —
+   * reads as "brand" without being a loud gradient. */
+  .bg-brand-panel {
+    background-color: oklch(0.24 0.07 278);
+    background-image:
+      radial-gradient(40rem 22rem at 100% 0%, oklch(0.45 0.18 285 / 0.45), transparent 60%),
+      radial-gradient(30rem 20rem at 0% 100%, oklch(0.40 0.16 300 / 0.30), transparent 60%);
+  }
+
+  .animate-float {
+    animation: float-y 6s ease-in-out infinite;
+  }
+
+  .animate-float-slow {
+    animation: float-y 9s ease-in-out infinite;
+  }
+
+  .animate-marquee {
+    animation: marquee 32s linear infinite;
+  }
+
+  .mask-fade-x {
+    mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+  }
+
+  /* Soft drifting colour blobs behind heroes. */
+  .aurora-blob {
+    position: absolute;
+    border-radius: 9999px;
+    filter: blur(70px);
+    opacity: 0.55;
+    will-change: transform;
+  }
+
+  .dark .aurora-blob {
+    opacity: 0.35;
+  }
+
+  .animate-drift-a {
+    animation: drift-a 18s ease-in-out infinite alternate;
+  }
+
+  .animate-drift-b {
+    animation: drift-b 22s ease-in-out infinite alternate;
+  }
+
+  .animate-drift-c {
+    animation: drift-c 26s ease-in-out infinite alternate;
+  }
+
+  /* Faint film grain — stops large gradients from banding and gives
+   * flat surfaces some tooth. */
+  .noise::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+}
+
+@keyframes aurora-pan {
+  from { background-position: 0% 0%; }
+  to   { background-position: 100% 60%; }
+}
+
+@keyframes gradient-pan {
+  to { background-position: 200% center; }
+}
+
+@keyframes beam-spin {
+  to { --beam-angle: 360deg; }
+}
+
+@keyframes float-y {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-10px); }
+}
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+@keyframes drift-a {
+  from { transform: translate(0, 0) scale(1); }
+  to   { transform: translate(8%, 10%) scale(1.15); }
+}
+
+@keyframes drift-b {
+  from { transform: translate(0, 0) scale(1.1); }
+  to   { transform: translate(-10%, 6%) scale(0.95); }
+}
+
+@keyframes drift-c {
+  from { transform: translate(0, 0) scale(0.95); }
+  to   { transform: translate(6%, -8%) scale(1.1); }
+}
+
+@keyframes bar-grow {
+  from { transform: scaleY(0); }
+  to   { transform: scaleY(1); }
+}
+
+.animate-bar-grow {
+  transform-origin: bottom;
+  animation: bar-grow 0.9s var(--ease-out-quint) both;
 }
 
 /* Anyone who has asked their system to stop animating things gets a

@@ -11,11 +11,15 @@ import { cn } from "@/lib/utils";
  * the resolved theme during SSR, so rendering the real icon on the
  * first pass guarantees a hydration mismatch and a console error.
  */
+const subscribeNoop = () => () => {};
+
 export function ThemeToggle({ className }: { className?: string }) {
   const { resolvedTheme, setTheme } = useTheme();
-  const [mounted, setMounted] = React.useState(false);
-
-  React.useEffect(() => setMounted(true), []);
+  const mounted = React.useSyncExternalStore(
+    subscribeNoop,
+    () => true,
+    () => false
+  );
 
   const isDark = resolvedTheme === "dark";
 

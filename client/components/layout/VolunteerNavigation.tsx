@@ -1,15 +1,17 @@
 "use client";
 
 import {
+  GraduationCap,
+  UserRound,
   LayoutDashboard,
   LogOut,
-  ScanLine,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { cn } from "@/lib/utils";
+import { NavActivePill } from "@/components/layout/nav-active-pill";
 import { clearSession } from "@/lib/auth";
 
 const API_URL =
@@ -64,8 +66,8 @@ export default function VolunteerNavigation() {
             href="/volunteer/dashboard"
             className="flex shrink-0 items-center gap-2.5"
           >
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-brand text-white shadow-brand">
-              <ScanLine size={18} aria-hidden="true" />
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+              <GraduationCap size={17} aria-hidden="true" />
             </div>
 
             <div className="hidden sm:block">
@@ -92,14 +94,17 @@ export default function VolunteerNavigation() {
                   href={item.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-medium transition-colors duration-200",
+                    "relative inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-medium transition-colors duration-200",
                     active
-                      ? "bg-primary text-primary-foreground shadow-sm"
+                      ? "text-primary-foreground"
                       : "text-muted-foreground hover:bg-accent hover:text-foreground"
                   )}
                 >
-                  <Icon size={16} aria-hidden="true" />
-                  {item.label}
+                  {active && (
+                    <NavActivePill className="rounded-lg bg-primary shadow-xs" />
+                  )}
+                  <Icon size={16} aria-hidden="true" className="relative" />
+                  <span className="relative">{item.label}</span>
                 </Link>
               );
             })}
@@ -109,6 +114,19 @@ export default function VolunteerNavigation() {
 
           <div className="flex shrink-0 items-center gap-2">
             <ThemeToggle />
+
+            <Link
+              href="/profile"
+              aria-label="Your profile"
+              title="Your profile"
+              aria-current={pathname === "/profile" ? "page" : undefined}
+              className={cn(
+                "inline-flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground",
+                pathname === "/profile" && "bg-accent text-foreground"
+              )}
+            >
+              <UserRound size={17} aria-hidden="true" />
+            </Link>
 
             <button
               type="button"
