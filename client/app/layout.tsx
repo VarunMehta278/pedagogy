@@ -3,8 +3,11 @@ import { Geist, Geist_Mono } from "next/font/google";
 
 import "./globals.css";
 
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
+
 import { ThemeProvider } from "@/components/theme/theme-provider";
 import { Toaster } from "@/components/ui/toaster";
+import { CookieNotice } from "@/components/common/CookieNotice";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -19,28 +22,41 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  applicationName: SITE_NAME,
   title: {
-    default: "Pedagogy — College Event Management",
+    default: "Pedagogy — Event management for colleges",
     template: "%s · Pedagogy",
   },
-  description:
-    "Discover campus events, register in seconds, check in with a QR code and collect verifiable certificates — all in one place.",
+  description: SITE_DESCRIPTION,
   keywords: [
-    "college events",
-    "event management",
-    "student portal",
-    "campus",
-    "certificates",
+    "college event management",
+    "campus events",
+    "QR attendance",
+    "hackathon registration",
+    "event certificates",
+    "certificate verification",
   ],
+  authors: [{ name: "Varun Mehta" }],
   openGraph: {
-    title: "Pedagogy — College Event Management",
-    description:
-      "Discover campus events, register in seconds, check in with a QR code and collect verifiable certificates.",
     type: "website",
+    siteName: SITE_NAME,
+    title: "Pedagogy — Event management for colleges",
+    description: SITE_DESCRIPTION,
+    url: "/",
+    locale: "en_IN",
   },
+  twitter: {
+    card: "summary_large_image",
+    title: "Pedagogy — Event management for colleges",
+    description: SITE_DESCRIPTION,
+  },
+  formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#ffffff" },
     { media: "(prefers-color-scheme: dark)", color: "#14131c" },
@@ -77,6 +93,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {children}
 
           <Toaster />
+          <CookieNotice />
         </ThemeProvider>
       </body>
     </html>

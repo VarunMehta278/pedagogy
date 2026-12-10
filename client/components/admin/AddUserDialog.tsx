@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { FieldError, FieldHint, Input, Label, Select } from "@/components/ui/input";
 import { DEPARTMENTS } from "@/lib/departments";
 import { friendlyError } from "@/lib/errors";
+import { emailProblem, nameProblem } from "@/lib/validation";
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:5001/api";
@@ -66,8 +67,9 @@ export function AddUserDialog({
     event.preventDefault();
     setError("");
 
-    if (!name.trim() || !email.trim()) {
-      setError("Name and email are required.");
+    const problem = nameProblem(name) || emailProblem(email);
+    if (problem) {
+      setError(problem);
       return;
     }
 

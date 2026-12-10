@@ -21,33 +21,25 @@ export default function CTASection() {
                 Run your next event on Pedagogy.
               </h2>
               <p className="mt-4 text-base leading-relaxed text-white/75">
-                Create an account to browse and register for events. Faculty
-                and admin access is set up by your institution.
+                Students sign up in under a minute. Faculty and admin
+                access is set up by your institution.
               </p>
             </div>
 
-            <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+            <div className="w-full sm:w-auto">
               <Button
                 size="lg"
-                className="group bg-white text-[oklch(0.22_0.06_278)] hover:bg-white/90"
+                block
+                className="group bg-white text-[oklch(0.22_0.06_278)] hover:bg-white/90 sm:w-auto"
                 asChild
               >
                 <Link href="/register">
-                  Create an account
+                  Get started free
                   <ArrowRight
                     className="transition-transform duration-200 group-hover:translate-x-0.5"
                     aria-hidden="true"
                   />
                 </Link>
-              </Button>
-
-              <Button
-                variant="outline"
-                size="lg"
-                className="border-white/25 bg-transparent text-white hover:border-white/50 hover:bg-white/10"
-                asChild
-              >
-                <Link href="/events">Browse events</Link>
               </Button>
             </div>
           </div>

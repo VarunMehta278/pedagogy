@@ -42,6 +42,7 @@ import {
 import { cn } from "@/lib/utils";
 import { friendlyError } from "@/lib/errors";
 import { useRoleGuard } from "@/hooks/use-role-guard";
+import { RemoteImage } from "@/components/ui/remote-image";
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL ||
@@ -837,14 +838,11 @@ export default function FacultyManageEventPage() {
         <section className="mt-6 overflow-hidden rounded-2xl border border-border bg-card shadow-xs">
           <div className="relative h-72 bg-muted sm:h-80">
             {event.image_url ? (
-              <img
+              <RemoteImage
                 src={event.image_url}
-                alt={event.title}
-                className="h-full w-full object-cover"
-                onError={(e) => {
-                  e.currentTarget.style.display =
-                    "none";
-                }}
+                alt={`Cover image for ${event.title}`}
+                sizes="(min-width: 1280px) 1216px, 100vw"
+                priority
               />
             ) : (
               <div className="flex h-full items-center justify-center bg-muted">

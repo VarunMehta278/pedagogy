@@ -482,7 +482,7 @@ function RegistrationCard({
             >
               <div className="rounded-xl bg-primary p-[3px] shadow-sm">
                 <div className="rounded-[13px] bg-card p-2">
-                  <img
+                  <img loading="lazy" decoding="async"
                     src={registration.qr_code}
                     alt={`QR code for ${event.title}`}
                     className="h-28 w-28 sm:h-32 sm:w-32"
@@ -551,7 +551,7 @@ function QrCodeModal({
 
           <div className="mx-auto mt-6 w-fit rounded-xl bg-primary p-[3px] shadow-md">
             <div className="rounded-[13px] bg-card p-4">
-              <img
+              <img loading="lazy" decoding="async"
                 src={registration.qr_code}
                 alt={`QR code for ${event.title}`}
                 className="h-64 w-64 max-w-full"

@@ -29,6 +29,7 @@ import { cn } from "@/lib/utils";
 import { loginPathFor } from "@/lib/auth";
 import { friendlyError } from "@/lib/errors";
 import { useRoleGuard } from "@/hooks/use-role-guard";
+import { RemoteImage } from "@/components/ui/remote-image";
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL ||
@@ -416,7 +417,7 @@ export default function FacultyEventsPage() {
                 }
                 placeholder="Search your events..."
                 aria-label="Search your events"
-                className="h-11 w-full rounded-xl border border-input bg-card pl-11 pr-4 text-sm text-foreground outline-none transition-all duration-200 placeholder:text-muted-foreground/70 hover:border-primary/30 focus:border-primary focus:ring-4 focus:ring-primary/12"
+                className="h-11 w-full rounded-xl border border-input bg-card pl-11 pr-4 text-sm text-foreground outline-none transition-all duration-200 placeholder:text-muted-foreground hover:border-primary/30 focus:border-primary focus:ring-4 focus:ring-primary/12"
               />
             </div>
 
@@ -623,18 +624,18 @@ function FacultyEventCard({
       {/* IMAGE */}
 
       <div className="relative h-60 overflow-hidden bg-muted">
-        <img
+        <RemoteImage
           src={getImage(event)}
-          alt={event.title}
-          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-          onError={(e) => {
-            const target =
-              e.currentTarget;
-
-            target.onerror = null;
-            target.src =
-              fallbackImages.Technical;
-          }}
+          alt={`Cover image for ${event.title}`}
+          sizes="(min-width: 1024px) 400px, (min-width: 768px) 50vw, 100vw"
+          className="transition-transform duration-700 group-hover:scale-105"
+          fallback={
+            <RemoteImage
+              src={fallbackImages.Technical}
+              alt=""
+              sizes="(min-width: 1024px) 400px, (min-width: 768px) 50vw, 100vw"
+            />
+          }
         />
 
         {/* OVERLAY */}

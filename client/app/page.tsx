@@ -1,5 +1,5 @@
-"use client";
 
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 
@@ -19,6 +19,10 @@ import {
 import { RolesSection } from "@/components/landing/RolesSection";
 import { Button } from "@/components/ui/button";
 import { FadeIn, WordReveal } from "@/components/motion/reveal";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 /*
  * The landing page tells one story, top to bottom:
@@ -66,7 +70,12 @@ export default function HomePage() {
                 </FadeIn>
 
                 <FadeIn delay={0.45}>
-                  <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+                  {/*
+                    One call to action across the whole page: "Get started
+                    free" → sign-up. Browsing events is offered as a quiet
+                    text link, not a competing button.
+                  */}
+                  <div className="mt-8 flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:gap-6">
                     <Button variant="brand" size="lg" className="group" asChild>
                       <Link href="/register">
                         Get started free
@@ -76,9 +85,12 @@ export default function HomePage() {
                         />
                       </Link>
                     </Button>
-                    <Button variant="outline" size="lg" asChild>
-                      <Link href="/events">Browse events</Link>
-                    </Button>
+                    <Link
+                      href="/events"
+                      className="text-center text-sm font-medium text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
+                    >
+                      or browse upcoming events
+                    </Link>
                   </div>
                 </FadeIn>
 

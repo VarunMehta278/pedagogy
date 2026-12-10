@@ -489,14 +489,12 @@ export default function QRScannerPage() {
                     <div className="mb-5 flex justify-center">
                       {result.participant
                         .profile_image ? (
-                        <img
+                        <img loading="lazy" decoding="async"
                           src={
                             result.participant
                               .profile_image
                           }
-                          alt={
-                            result.participant.name
-                          }
+                          alt=""
                           className="h-20 w-20 rounded-full object-cover ring-4 ring-success/15"
                         />
                       ) : (

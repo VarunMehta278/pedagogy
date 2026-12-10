@@ -21,6 +21,7 @@ import { Skeleton, SkeletonText } from "@/components/ui/skeleton";
 import { FadeIn } from "@/components/motion/reveal";
 import StudentTeamPanel from "@/components/events/StudentTeamPanel";
 import { friendlyError } from "@/lib/errors";
+import { RemoteImage } from "@/components/ui/remote-image";
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL ||
@@ -446,11 +447,12 @@ export default function EventDetailsPage() {
 
             {/* Image */}
             {event.image_url && (
-              <div className="h-64 w-full overflow-hidden bg-muted md:h-80">
-                <img
+              <div className="relative h-64 w-full overflow-hidden bg-muted md:h-80">
+                <RemoteImage
                   src={event.image_url}
-                  alt={event.title}
-                  className="h-full w-full object-cover"
+                  alt={`Cover image for ${event.title}`}
+                  sizes="(min-width: 1024px) 896px, 100vw"
+                  priority
                 />
               </div>
             )}
@@ -605,7 +607,7 @@ export default function EventDetailsPage() {
                     {registration.qr_code && (
                       <div className="mt-8 flex flex-col items-center">
                         <div className="rounded-2xl border border-border bg-card p-4 shadow-sm">
-                          <img
+                          <img loading="lazy" decoding="async"
                             src={registration.qr_code}
                             alt="Event registration QR code"
                             className="h-56 w-56"

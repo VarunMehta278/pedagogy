@@ -666,7 +666,7 @@ export default function EventForm({
 
                 {form.image_url ? (
                   <div className="mt-4 overflow-hidden rounded-xl border border-border bg-muted">
-                    <img
+                    <img loading="lazy" decoding="async"
                       src={form.image_url}
                       alt="Event preview"
                       className="max-h-72 w-full object-cover"

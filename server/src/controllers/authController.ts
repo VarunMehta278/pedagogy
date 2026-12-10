@@ -10,6 +10,7 @@ import {
 import { getPasswordProblem } from "../utils/password";
 import { checkEmail, checkIntInRange, checkText } from "../utils/validate";
 import { isUniqueViolation } from "../utils/dbErrors";
+import { checkHumanSubmission } from "../utils/botCheck";
 
 /*
  * bcrypt only reads the first 72 bytes of a password, so anything
@@ -35,6 +36,19 @@ export const register = async (req: Request, res: Response) => {
       department,
       year,
     } = req.body;
+
+    /*
+     * Bot check first: an automated sign-up gets a vague answer and
+     * nothing is looked up or written.
+     */
+    const botVerdict = checkHumanSubmission(req.body);
+    if (!botVerdict.ok) {
+      console.warn(`Blocked sign-up (${botVerdict.reason}) from ${req.ip}`);
+      return res.status(400).json({
+        success: false,
+        message: "We couldn't create your account. Please wait a moment and try again.",
+      });
+    }
 
     const nameCheck = checkText(name, "Name", { required: true, max: 100 });
     if (!nameCheck.ok) {

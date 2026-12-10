@@ -98,6 +98,16 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
 
+  /*
+   * Event and profile photos are links to images on any https host.
+   * Vercel resizes and re-encodes them (AVIF/WebP) via next/image.
+   */
+  images: {
+    remotePatterns: [{ protocol: "https", hostname: "**" }],
+    formats: ["image/avif", "image/webp"],
+    minimumCacheTTL: 60 * 60 * 24,
+  },
+
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

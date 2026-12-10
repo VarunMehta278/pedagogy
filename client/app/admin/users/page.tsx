@@ -577,9 +577,9 @@ export default function AdminUsersPage() {
                           <td className="px-6 py-4">
                             <div className="flex items-center gap-3">
                               {user.profile_image ? (
-                                <img
+                                <img loading="lazy" decoding="async"
                                   src={user.profile_image}
-                                  alt={user.name}
+                                  alt=""
                                   className="h-10 w-10 rounded-full object-cover"
                                 />
                               ) : (
@@ -642,9 +642,9 @@ export default function AdminUsersPage() {
                     <div key={user.id} className="p-5">
                       <div className="flex items-start gap-3">
                         {user.profile_image ? (
-                          <img
+                          <img loading="lazy" decoding="async"
                             src={user.profile_image}
-                            alt={user.name}
+                            alt=""
                             className="h-11 w-11 rounded-full object-cover"
                           />
                         ) : (

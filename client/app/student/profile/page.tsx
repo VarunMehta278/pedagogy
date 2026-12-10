@@ -318,7 +318,7 @@ export default function StudentProfilePage() {
             <aside className="h-fit rounded-2xl border border-border bg-card p-6">
               <div className="flex flex-col items-center text-center">
                 {user.profile_image ? (
-                  <img
+                  <img loading="lazy" decoding="async"
                     src={user.profile_image}
                     alt={user.name}
                     className="h-24 w-24 rounded-full object-cover shadow-brand"

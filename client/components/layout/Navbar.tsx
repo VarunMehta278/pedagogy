@@ -112,7 +112,7 @@ export default function Navbar() {
 
               <Button variant="brand" size="sm" asChild>
                 <Link href="/register" className="hidden sm:inline-flex">
-                  Get started
+                  Get started free
                 </Link>
               </Button>
             </>
@@ -177,7 +177,7 @@ export default function Navbar() {
               href={dashboardHref ?? "/register"}
               onClick={() => setMenuOpen(false)}
             >
-              {dashboardHref ? "Go to dashboard" : "Get started"}
+              {dashboardHref ? "Go to dashboard" : "Get started free"}
             </Link>
           </Button>
         </nav>

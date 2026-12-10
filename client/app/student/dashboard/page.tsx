@@ -33,6 +33,7 @@ import { Button } from "@/components/ui/button";
 import { FadeIn, Stagger, StaggerItem } from "@/components/motion/reveal";
 import { cn } from "@/lib/utils";
 import { useRoleGuard } from "@/hooks/use-role-guard";
+import { RemoteImage } from "@/components/ui/remote-image";
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL ||
@@ -569,18 +570,18 @@ export default function StudentDashboardPage() {
                         <div className="flex gap-5">
                           {/* Event Image */}
 
-                          <div className="hidden h-28 w-36 shrink-0 overflow-hidden rounded-2xl bg-muted sm:block">
-                            {event.image_url ? (
-                              <img
-                                src={event.image_url}
-                                alt={event.title}
-                                className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-                              />
-                            ) : (
-                              <div className="flex h-full items-center justify-center">
-                                <Trophy className="h-7 w-7 text-muted-foreground" aria-hidden="true" />
-                              </div>
-                            )}
+                          <div className="relative hidden h-28 w-36 shrink-0 overflow-hidden rounded-2xl bg-muted sm:block">
+                            <RemoteImage
+                              src={event.image_url}
+                              alt=""
+                              sizes="144px"
+                              className="transition duration-300 group-hover:scale-105"
+                              fallback={
+                                <div className="flex h-full items-center justify-center">
+                                  <Trophy className="h-7 w-7 text-muted-foreground" aria-hidden="true" />
+                                </div>
+                              }
+                            />
                           </div>
 
                           {/* Event Details */}
@@ -707,7 +708,7 @@ export default function StudentDashboardPage() {
 
               {recentNotifications.length === 0 ? (
                 <div className="py-8 text-center">
-                  <Bell className="mx-auto h-7 w-7 text-muted-foreground/60" aria-hidden="true" />
+                  <Bell className="mx-auto h-7 w-7 text-muted-foreground" aria-hidden="true" />
 
                   <p className="mt-3 text-sm text-muted-foreground">
                     No notifications yet.
@@ -919,7 +920,7 @@ function NotificationItem({
             {notification.message}
           </p>
 
-          <p className="mt-2 text-[10px] text-muted-foreground/80">
+          <p className="mt-2 text-[10px] text-muted-foreground">
             {formatRelativeTime(
               notification.created_at
             )}

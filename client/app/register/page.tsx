@@ -23,6 +23,7 @@ import {
 } from "@/lib/password";
 import { Button } from "@/components/ui/button";
 import {
+  FieldError,
   Input,
   Label,
   Select,
@@ -32,6 +33,7 @@ import { cn } from "@/lib/utils";
 import { FadeIn } from "@/components/motion/reveal";
 import { AuthDecor, AuthPassCard } from "@/components/auth/auth-showcase";
 import { friendlyError } from "@/lib/errors";
+import { emailProblem, nameProblem } from "@/lib/validation";
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL ||
@@ -60,6 +62,16 @@ export default function RegisterPage() {
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [attempted, setAttempted] = useState(false);
+
+  /*
+   * Bot protection (checked again by the API):
+   * - a honeypot field that people never see or fill in;
+   * - how long the form was open before submitting. Scripts submit
+   *   instantly; a person needs several seconds.
+   */
+  const [honeypot, setHoneypot] = useState("");
+  const [openedAt] = useState(() => Date.now());
 
   /*
    * Someone who is already signed in has no use for
@@ -93,17 +105,32 @@ export default function RegisterPage() {
     confirmPassword.length > 0 &&
     password === confirmPassword;
 
+  const nameError = attempted ? nameProblem(name) : "";
+  const emailError = attempted ? emailProblem(email) : "";
+  const confirmError =
+    attempted && !passwordsMatch
+      ? confirmPassword
+        ? "Passwords do not match."
+        : "Re-enter your password."
+      : "";
+
+  /*
+   * The button stays enabled so pressing it can explain what is
+   * missing; it is only disabled while a request is in flight.
+   */
   const canSubmit =
-    Boolean(name.trim()) &&
-    Boolean(email.trim()) &&
-    passwordOk &&
-    passwordsMatch &&
     !loading;
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     setError("");
+
+    setAttempted(true);
+
+    if (nameProblem(name) || emailProblem(email)) {
+      return;
+    }
 
     if (!isPasswordValid(password)) {
       setPasswordTouched(true);
@@ -132,11 +159,14 @@ export default function RegisterPage() {
           },
           credentials: "include",
           body: JSON.stringify({
-            name,
-            email,
+            name: name.trim(),
+            email: email.trim(),
             password,
             department: department || null,
             year: year ? Number(year) : null,
+            // Bot checks — see the API's register handler.
+            pdg_hp_field: honeypot,
+            form_ms: Date.now() - openedAt,
           }),
         }
       );
@@ -232,7 +262,28 @@ export default function RegisterPage() {
               </Alert>
             )}
 
-            <form onSubmit={handleSubmit} className="mt-8 space-y-5">
+            <form onSubmit={handleSubmit} className="mt-8 space-y-5" noValidate>
+              {/*
+                Honeypot. Positioned off-screen (not display:none, which
+                some bots detect), skipped by keyboard and screen readers,
+                and named so browsers never autofill it.
+              */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -left-[9999px] h-px w-px overflow-hidden opacity-0"
+              >
+                <label htmlFor="pdg_hp_field">Leave this field empty</label>
+                <input
+                  id="pdg_hp_field"
+                  name="pdg_hp_field"
+                  type="text"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={honeypot}
+                  onChange={(e) => setHoneypot(e.target.value)}
+                />
+              </div>
+
               <div>
                 <Label htmlFor="name">Full Name</Label>
 
@@ -244,7 +295,10 @@ export default function RegisterPage() {
                   placeholder="Enter your full name"
                   required
                   autoComplete="name"
+                  aria-invalid={Boolean(nameError) || undefined}
+                  aria-describedby={nameError ? "name-error" : undefined}
                 />
+                {nameError && <FieldError id="name-error">{nameError}</FieldError>}
               </div>
 
               <div>
@@ -258,7 +312,11 @@ export default function RegisterPage() {
                   placeholder="you@example.com"
                   required
                   autoComplete="email"
+                  inputMode="email"
+                  aria-invalid={Boolean(emailError) || undefined}
+                  aria-describedby={emailError ? "email-error" : undefined}
                 />
+                {emailError && <FieldError id="email-error">{emailError}</FieldError>}
               </div>
 
               <div className="grid gap-5 sm:grid-cols-2">
@@ -506,6 +564,10 @@ export default function RegisterPage() {
                       ? "Passwords match"
                       : "Passwords do not match"}
                   </p>
+                )}
+
+                {!confirmPassword && confirmError && (
+                  <FieldError>{confirmError}</FieldError>
                 )}
               </div>
 

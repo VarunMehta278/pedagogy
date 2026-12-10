@@ -6,6 +6,7 @@ import Footer from "@/components/layout/Footer";
 import { VerifyForm } from "@/components/landing/LandingSections";
 
 export const metadata = {
+  alternates: { canonical: "/verify" },
   title: "Verify a certificate",
 };
 

@@ -198,7 +198,7 @@ export default function AnnouncementPanel({
               }
               placeholder="e.g. Important event update"
               maxLength={TITLE_LIMIT}
-              className="w-full rounded-xl border border-input bg-card px-3.5 py-3 text-sm text-foreground outline-none transition-all duration-200 placeholder:text-muted-foreground/70 hover:border-primary/30 focus:border-primary focus:ring-4 focus:ring-primary/12"
+              className="w-full rounded-xl border border-input bg-card px-3.5 py-3 text-sm text-foreground outline-none transition-all duration-200 placeholder:text-muted-foreground hover:border-primary/30 focus:border-primary focus:ring-4 focus:ring-primary/12"
             />
           </div>
 
@@ -231,7 +231,7 @@ export default function AnnouncementPanel({
               placeholder="Write the announcement you want to send to participants..."
               rows={6}
               maxLength={MESSAGE_LIMIT}
-              className="w-full resize-none rounded-xl border border-input bg-card px-3.5 py-3 text-sm leading-6 text-foreground outline-none transition-all duration-200 placeholder:text-muted-foreground/70 hover:border-primary/30 focus:border-primary focus:ring-4 focus:ring-primary/12"
+              className="w-full resize-none rounded-xl border border-input bg-card px-3.5 py-3 text-sm leading-6 text-foreground outline-none transition-all duration-200 placeholder:text-muted-foreground hover:border-primary/30 focus:border-primary focus:ring-4 focus:ring-primary/12"
             />
           </div>
 

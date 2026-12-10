@@ -8,6 +8,7 @@ import {
 } from "@/components/legal/LegalPage";
 
 export const metadata = {
+  alternates: { canonical: "/privacy" },
   title: "Privacy Policy",
   description:
     "What personal data Pedagogy collects, why, who can see it, and how to have it corrected or deleted.",
@@ -185,8 +186,9 @@ const sections: LegalSection[] = [
           when you log out.
         </p>
         <p>
-          Your browser also remembers your light/dark theme choice and a
-          short-lived flag used during sign-in. Neither contains personal
+          Your browser also remembers your light/dark theme choice, that
+          you have seen this cookie notice, and a short-lived flag used
+          during sign-in. Neither contains personal
           data. We use no advertising or tracking cookies.
         </p>
       </>

@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 
 const fieldBase = [
   "w-full rounded-lg border border-input bg-card text-foreground",
-  "placeholder:text-muted-foreground/70",
+  "placeholder:text-muted-foreground",
   "transition-all duration-200 ease-out",
   "hover:border-primary/30",
   "focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/12",

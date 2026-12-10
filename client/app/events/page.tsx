@@ -20,6 +20,7 @@ import { Stagger, StaggerItem, FadeIn } from "@/components/motion/reveal";
 import { cn } from "@/lib/utils";
 import Navbar from "@/components/layout/Navbar";
 import { friendlyError } from "@/lib/errors";
+import { RemoteImage } from "@/components/ui/remote-image";
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL ||
@@ -355,17 +356,17 @@ function EventCard({
 
       <div className="relative h-52 overflow-hidden bg-muted">
 
-        {event.image_url ? (
-          <img
-            src={event.image_url}
-            alt={event.title}
-            className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-          />
-        ) : (
-          <div className="bg-aurora grid-pattern flex h-full items-center justify-center bg-muted">
-            <CalendarDays className="h-8 w-8 text-muted-foreground/60" aria-hidden="true" />
-          </div>
-        )}
+        <RemoteImage
+          src={event.image_url}
+          alt={`Cover image for ${event.title}`}
+          sizes="(min-width: 1024px) 352px, (min-width: 768px) 50vw, 100vw"
+          className="transition duration-500 group-hover:scale-105"
+          fallback={
+            <div className="bg-aurora grid-pattern flex h-full items-center justify-center bg-muted">
+              <CalendarDays className="h-8 w-8 text-muted-foreground" aria-hidden="true" />
+            </div>
+          }
+        />
 
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
 

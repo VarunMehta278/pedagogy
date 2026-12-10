@@ -8,6 +8,7 @@ import {
 } from "@/components/legal/LegalPage";
 
 export const metadata = {
+  alternates: { canonical: "/terms" },
   title: "Terms of Use",
   description: "The rules for using Pedagogy during its pilot.",
 };

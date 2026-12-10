@@ -1,11 +1,11 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, CalendarDays, MapPin, Ticket, Users } from "lucide-react";
 
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { RemoteImage } from "@/components/ui/remote-image";
 
 interface EventCardProps {
   id: string;
@@ -26,29 +26,27 @@ export default function EventCard({
   participants,
   image,
 }: EventCardProps) {
-  const [imageFailed, setImageFailed] = useState(false);
-  const hasImage = Boolean(image) && !imageFailed;
+  const noImage = (
+    <div className="bg-aurora flex h-full w-full flex-col items-center justify-center gap-2 bg-muted text-muted-foreground">
+      <Ticket className="h-6 w-6" aria-hidden="true" />
+      <span className="text-xs font-medium">No image available</span>
+    </div>
+  );
 
   return (
     <Card interactive className="flex h-full flex-col p-0">
       <div className="relative h-48 shrink-0 overflow-hidden bg-muted">
-        {hasImage ? (
-          <>
-            <img
-              src={image}
-              alt={title}
-              onError={() => setImageFailed(true)}
-              className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover/card:scale-110"
-            />
+        <RemoteImage
+          src={image}
+          alt={`Cover image for ${title}`}
+          sizes="(min-width: 1024px) 352px, (min-width: 768px) 50vw, 100vw"
+          className="transition-transform duration-700 ease-out group-hover/card:scale-110"
+          fallback={noImage}
+        />
 
-            {/* Gradient scrim so the category chip stays legible over any photo. */}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/0 to-black/10" />
-          </>
-        ) : (
-          <div className="bg-aurora flex h-full w-full flex-col items-center justify-center gap-2 bg-muted text-muted-foreground">
-            <Ticket className="h-6 w-6" aria-hidden="true" />
-            <span className="text-xs font-medium">No image available</span>
-          </div>
+        {image && (
+          /* Gradient scrim so the category chip stays legible over any photo. */
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-black/0 to-black/10" />
         )}
 
         <div className="glass absolute left-4 top-4 rounded-full border border-white/20 px-3 py-1 text-xs font-medium text-foreground shadow-xs">

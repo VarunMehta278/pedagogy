@@ -26,6 +26,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { FadeIn } from "@/components/motion/reveal";
 import { AuthDecor, AuthPassCard } from "@/components/auth/auth-showcase";
 import { friendlyError } from "@/lib/errors";
+import { emailProblem } from "@/lib/validation";
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL ||
@@ -45,6 +46,11 @@ export default function LoginPage() {
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [attempted, setAttempted] = useState(false);
+
+  const emailError = attempted ? emailProblem(email) : "";
+  const passwordError =
+    attempted && !password ? "Enter your password." : "";
 
   /*
    * Where to land after a successful login. Set from
@@ -87,7 +93,17 @@ export default function LoginPage() {
      * An already-signed-in visitor is forwarded instead
      * of being shown the login form again.
      */
+    /*
+     * If the API is waking up (Render's free plan sleeps), the session
+     * check can take most of a minute. Show the form after 2.5s rather
+     * than a spinner; a confirmed session still forwards when it lands.
+     */
+    const showFormAnyway = window.setTimeout(() => {
+      if (active) setCheckingSession(false);
+    }, 2500);
+
     getSession().then((session) => {
+      window.clearTimeout(showFormAnyway);
       if (!active) return;
 
       /*
@@ -126,6 +142,12 @@ export default function LoginPage() {
     e.preventDefault();
 
     setError("");
+    setAttempted(true);
+
+    if (emailProblem(email) || !password) {
+      return;
+    }
+
     setLoading(true);
 
     try {
@@ -260,6 +282,7 @@ export default function LoginPage() {
             <form
               onSubmit={handleSubmit}
               className="mt-8 space-y-5"
+              noValidate
             >
 
               {/* Email */}
@@ -276,7 +299,11 @@ export default function LoginPage() {
                   placeholder="you@example.com"
                   required
                   autoComplete="email"
+                  inputMode="email"
+                  aria-invalid={Boolean(emailError) || undefined}
+                  aria-describedby={emailError ? "email-error" : undefined}
                 />
+                {emailError && <FieldError id="email-error">{emailError}</FieldError>}
               </div>
 
               {/* Password */}
@@ -309,6 +336,8 @@ export default function LoginPage() {
                     required
                     autoComplete="current-password"
                     className="pr-12"
+                    aria-invalid={Boolean(passwordError) || undefined}
+                    aria-describedby={passwordError ? "password-error" : undefined}
                   />
 
                   <button
@@ -332,6 +361,10 @@ export default function LoginPage() {
                     )}
                   </button>
                 </div>
+
+                {passwordError && (
+                  <FieldError id="password-error">{passwordError}</FieldError>
+                )}
 
                 {capsLockOn && (
                   <FieldError className="text-warning">

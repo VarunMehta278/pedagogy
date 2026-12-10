@@ -246,7 +246,7 @@ export default function ProfilePage() {
           <div className="mb-8 flex items-center gap-5">
             <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary text-2xl font-bold text-primary-foreground">
               {profileImage ? (
-                <img
+                <img loading="lazy" decoding="async"
                   src={profileImage}
                   alt={name}
                   className="h-full w-full object-cover"
