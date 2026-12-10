@@ -69,3 +69,45 @@ export const requireTrustedOrigin = (
     });
   };
 };
+
+/*
+ * HTTPS only, in production.
+ *
+ * Render (and Vercel in front of it) terminate TLS and forward the
+ * original scheme in X-Forwarded-Proto. A plain-HTTP GET is redirected to the same
+ * URL over HTTPS; anything else is refused outright, because
+ * redirecting a POST would mean its body (passwords included) already
+ * crossed the network unencrypted.
+ */
+export const requireHttps = (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  if (process.env.NODE_ENV !== "production") {
+    return next();
+  }
+
+  /*
+   * Only act when the proxy positively reports the visitor used plain
+   * HTTP. Internal traffic with no X-Forwarded-Proto at all (Render's
+   * own health checks) is left alone.
+   */
+  const forwardedProto = (req.get("x-forwarded-proto") || "")
+    .split(",")[0]
+    .trim()
+    .toLowerCase();
+
+  if (forwardedProto !== "http") {
+    return next();
+  }
+
+  if (req.method === "GET" || req.method === "HEAD") {
+    return res.redirect(308, `https://${req.get("host")}${req.originalUrl}`);
+  }
+
+  return res.status(403).json({
+    success: false,
+    message: "HTTPS is required",
+  });
+};

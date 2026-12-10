@@ -65,9 +65,9 @@ export function checkEmail(value: unknown): Checked<string> {
 }
 
 /*
- * Only absolute http(s) URLs. Rejects javascript:, data:, file:
- * and relative paths, so a stored value can safely be used as an
- * <img src> or link anywhere in the app.
+ * Only absolute https URLs. Rejects http: (an insecure image on an
+ * HTTPS page is mixed content), javascript:, data:, file: and relative
+ * paths, so a stored value can safely be used as an <img src> anywhere.
  */
 export function checkHttpUrl(
   value: unknown,
@@ -97,8 +97,8 @@ export function checkHttpUrl(
     return fail(`${label} must be a full link starting with https://`);
   }
 
-  if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
-    return fail(`${label} must start with https://`);
+  if (parsed.protocol !== "https:") {
+    return fail(`${label} must be a secure link starting with https://`);
   }
 
   return ok(parsed.toString());

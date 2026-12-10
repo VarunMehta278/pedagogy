@@ -20,6 +20,7 @@ import judgeRoutes from "./routes/judgeRoutes";
 import volunteerRoutes from "./routes/volunteerRoutes";
 import teamRoutes from "./routes/teamRoutes";
 import {
+  requireHttps,
   requireTrustedOrigin,
   securityHeaders,
 } from "./middleware/securityMiddleware";
@@ -39,6 +40,7 @@ app.set("trust proxy", 1);
 
 // Do not advertise the framework in every response.
 app.disable("x-powered-by");
+app.use(requireHttps);
 app.use(securityHeaders);
 
 // Middleware

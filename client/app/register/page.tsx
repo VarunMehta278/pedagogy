@@ -520,6 +520,18 @@ export default function RegisterPage() {
               >
                 Create Account
               </Button>
+
+              <p className="text-center text-xs leading-5 text-muted-foreground">
+                By creating an account, you agree to our{" "}
+                <Link href="/terms" className="font-medium text-foreground underline-offset-4 hover:underline">
+                  Terms of Use
+                </Link>{" "}
+                and{" "}
+                <Link href="/privacy" className="font-medium text-foreground underline-offset-4 hover:underline">
+                  Privacy Policy
+                </Link>
+                .
+              </p>
             </form>
 
             <p className="mt-8 text-center text-sm text-muted-foreground">

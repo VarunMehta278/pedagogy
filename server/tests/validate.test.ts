@@ -30,9 +30,9 @@ test("checkEmail normalises and validates", () => {
   assert.equal(checkEmail("").ok, false);
 });
 
-test("checkHttpUrl only accepts absolute http(s) links", () => {
+test("checkHttpUrl only accepts absolute https links", () => {
   assert.equal(checkHttpUrl("https://example.com/a.png", "Image").ok, true);
-  assert.equal(checkHttpUrl("http://example.com/a.png", "Image").ok, true);
+  assert.equal(checkHttpUrl("http://example.com/a.png", "Image").ok, false);
   assert.equal(checkHttpUrl("javascript:alert(1)", "Image").ok, false);
   assert.equal(checkHttpUrl("data:image/png;base64,AAAA", "Image").ok, false);
   assert.equal(checkHttpUrl("/relative.png", "Image").ok, false);
